@@ -63,12 +63,6 @@ The goal of this project is to create a portfolio that feels like an experience 
 
 👉 .[Click here](https://lnkd.in/p/dWTi2yV8)
 
-## 🔗 Live Demo
-
-👉 [Click here](https://portfolio.postlyfi.in/)
-
----
-
 ## 📌 Status
 
 🚧 Phase 1 Completed — More features and improvements coming soon.
@@ -99,115 +93,42 @@ If you like this project, consider giving it a ⭐ on GitHub!
 
 - [DSA Problems](https://github.com/vishwas0229/DSA_Problems)
 - [e-Karamchari](https://github.com/vishwas0229/e-Karamchari) — [Live Demo](https://ekaramchari.netlify.app/)
-- [Portfolio](https://github.com/vishwas0229/portfolio) — [Live Demo](https://portfolio.postlyfi.in/)
+- [Portfolio](https://github.com/vishwas0229/portfolio)
 
+## Run locally
 
-## Backend
+The Node server serves only `_public/` and handles `/api/*` on the same origin. Both startup options use MySQL. The database is local to this setup. Existing cloud records are not copied or deleted. Fonts, script CDNs and live profile statistics still use the internet.
 
-The production API runs as Netlify Functions. Firebase Authentication handles admin email/password sign-in, and Cloud Firestore stores projects, certificates, contact messages, analytics, and the admin allowlist.
+### Docker Compose (recommended)
 
-### API
-- `GET /api/health` — API health
-- `GET /api/health?deep=1` — API and Firestore readiness
-- `GET /api/projects` — published projects
-- `GET /api/certificates` — published certificates
-- `POST /api/contact` — validated contact submission stored in Firestore
-- `POST /api/analytics` — privacy-conscious event ingestion
-- `/api/admin/*` — authenticated admin operations
+From the repository root with Docker running, start the app and MySQL together.
 
-### Admin login and database setup
-
-Follow [Firebase Admin Login and Firestore Setup](docs/firebase-admin-setup.md) to enable Email/Password sign-in, add the admin allowlist document, and configure the private Firebase Admin service-account secret on Netlify.
-
-The Firestore rules deny direct client reads and writes. The backend uses the Firebase Admin SDK, verifies Firebase ID tokens, checks the matching active admin document, and issues an HttpOnly session cookie. Admin passwords are managed by Firebase Authentication.
-
-## 🐳 Docker — Local Full Stack
-
-The repository is Docker-first for local development. It runs the static portfolio, Node API runtime, and MySQL together.
-
-### Start
-
-```bash
-docker compose up --build
+```sh
+docker compose up -d --build --wait
 ```
 
-Open:
+- [Portfolio](http://localhost:8888/)
+- [Admin panel](http://localhost:8888/admin/)
+- [Database health](http://localhost:8888/api/health?deep=1)
 
-```
-http://localhost:8888/
-http://localhost:8888/admin/
-http://localhost:8888/api/health
-```
+The app port is published only on 127.0.0.1. MySQL stays on the Compose network. On first startup the database loads `docs/mysql.sql` and `docs/mysql-seed.sql`. The initial admin is `admin@localhost` with password `Admin@12345678`. Change it under Account. Existing volumes retain their credentials and data.
 
-The Docker stack uses:
+Use `docker compose logs -f app` to view logs and `docker compose down` to stop the stack while keeping the database. To customize credentials before first startup, copy `.env.docker.example` to `.env` and replace the placeholders. Use URL-safe values for database passwords.
 
-- Node.js 20 application container
-- MySQL 8.4.11 container
-- Persistent `mysql_data` Docker volume
-- Deep application healthcheck that verifies MySQL connectivity
-- Automatic MySQL schema + seed initialization on first database creation
-- Native MySQL access through `mysql2`
-- The same backend function modules used by the production runtime
+### Node.js with an existing local MySQL server
 
-The local MySQL seed creates one bootstrap admin:
+Use Node.js 22.9 or newer and MySQL 8. Start only one copy of the app on port 8888. In a MySQL client, run `SOURCE docs/mysql.sql;` and `SOURCE docs/mysql-seed.sql;` from the repository root for a fresh database. Give a local MySQL user access to the portfolio database.
 
-```
-Email: admin@localhost
-Password: Admin@12345678
+Copy `.env.example` to `.env`. Set `DATABASE_URL` to your local MySQL connection URL and `ADMIN_SESSION_SECRET` to a random string of at least 32 characters. Keep this file private.
+
+```sh
+npm install
+npm start
 ```
 
-These credentials are stored in the seeded `admins` database record, not in `.env`. The bootstrap password is for localhost development only and should be changed in the database before exposing the container beyond your own machine.
+### Checks
 
-### Useful commands
-
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f app
-docker compose logs -f db
-docker compose exec db mysql -uportfolio -pportfolio_dev portfolio
-docker compose down
-docker compose down -v
+```sh
+npm test
+node scripts/validate-site.mjs
 ```
-
-Use `docker compose down -v` only when you intentionally want to delete the local MySQL volume and start with a fresh database.
-
-For an existing MySQL volume created before admin/contact schema changes, run the applicable migration once. The contact cleanup migration removes legacy email-notification columns:
-
-```bash
-docker compose exec -T db mysql -uportfolio -pportfolio_dev portfolio < docs/mysql-migrate.sql
-docker compose exec -T db mysql -uportfolio -pportfolio_dev portfolio < docs/mysql-contact-migrate.sql
-```
-
-### Configuration
-
-For Docker, the application uses:
-
-```env
-DATABASE_URL=mysql://portfolio:portfolio_dev@db:3306/portfolio
-DB_POOL_MAX=10
-```
-
-Infrastructure/security settings such as the MySQL connection and session secret are configured through `.env`. Admin account credentials and feedback messages are database data.
-
-### Architecture
-
-```
-Browser
-   │
-   ▼
-Node local runtime :8888
-   ├── /               → static portfolio
-   ├── /admin/         → admin console
-   └── /api/*          → backend handlers
-                      │
-                      ▼
-                  MySQL :3306
-```
-
-The same application backend can point to any reachable MySQL 8.x server by changing `DATABASE_URL`.
-
-
-### Cloudflare Tunnel development
-
-The Docker runtime is proxy-aware for Cloudflare Tunnel development. When HTTPS traffic arrives through Cloudflare, the app accepts the tunnel origin for same-origin admin requests and marks the admin cookies as `Secure`. You do not need to hardcode a temporary tunnel hostname in `CORS_ORIGIN`.

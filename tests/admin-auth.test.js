@@ -14,8 +14,8 @@ const {
   requireSameOrigin,
   requestIsHttps,
   SESSION_TTL_SECONDS
-} = require("../netlify/functions/_shared/auth");
-const { validateEmail, validateAdminEmail } = require("../netlify/functions/_shared/validation");
+} = require("../api/functions/_shared/auth");
+const { validateEmail, validateAdminEmail } = require("../api/functions/_shared/validation");
 
 test("public email validation remains strict", () => {
   assert.equal(validateEmail("admin@admin").ok, false);
@@ -75,8 +75,8 @@ test("secure cookies follow proxied HTTPS requests", () => {
   assert.equal(requestIsHttps({ headers: { "x-forwarded-proto": "http" } }), false);
 });
 
-test("development Cloudflare Tunnel origin is allowed", () => {
-  assert.doesNotThrow(() => requireSameOrigin({
+test("rejects remote origins even with proxy headers", () => {
+  assert.throws(() => requireSameOrigin({
     headers: {
       origin: "https://example.trycloudflare.com",
       "cf-connecting-ip": "203.0.113.10"

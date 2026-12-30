@@ -5,7 +5,7 @@ USE portfolio;
 INSERT INTO admins
   (email, password_hash, role, active, session_version)
 VALUES
-  ('admin@localhost','pbkdf2$sha256$210000$R6ZX5t5mJZPuovaCNoLx_A$9yfNalu_0ZGP8WkEDWKSxfizBinvZVdPNqkHqUV48M0','admin',TRUE,1)
+  ('admin@localhost','pbkdf2$sha256$210000$xrA5DwkrkE3i8Ukqts6l9Q$H5xpNkOSvK93rUHzVZTsXNs0_qPghhMBvjkZBH47yow','admin',TRUE,1)
 ON DUPLICATE KEY UPDATE
   role = VALUES(role),
   active = VALUES(active),
@@ -31,7 +31,7 @@ VALUES
    'Built to showcase projects, education, skills, certifications, and developer links in an interactive experience.',
    JSON_ARRAY('Three.js','GSAP','JavaScript','HTML','CSS'),
    'https://github.com/vishwas0229/portfolio',
-   'https://portfolio.postlyfi.in/', TRUE, 30, TRUE)
+   'http://localhost:8888/', TRUE, 30, TRUE)
 ON DUPLICATE KEY UPDATE
   title = VALUES(title),
   summary = VALUES(summary),

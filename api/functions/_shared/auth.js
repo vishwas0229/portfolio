@@ -175,31 +175,7 @@ function requireSameOrigin(event) {
   if (!origin) return;
 
   const normalizedOrigin = String(origin).replace(/\/$/, "");
-  const allowed = new Set([config.corsOrigin]);
-
-  if (String(process.env.NODE_ENV || "").toLowerCase() === "development") {
-    allowed.add("http://localhost:8888");
-    allowed.add("http://127.0.0.1:8888");
-
-    const cloudflareRequest = Boolean(
-      event?.headers?.["cf-connecting-ip"] ||
-      event?.headers?.["CF-Connecting-IP"] ||
-      event?.headers?.["cf-ray"] ||
-      event?.headers?.["CF-Ray"]
-    );
-    if (cloudflareRequest && normalizedOrigin.startsWith("https://")) {
-      allowed.add(normalizedOrigin);
-    }
-
-    const forwardedHost = event?.headers?.["x-forwarded-host"] || event?.headers?.["X-Forwarded-Host"];
-    const forwardedProto = event?.headers?.["x-forwarded-proto"] || event?.headers?.["X-Forwarded-Proto"];
-    const host = forwardedHost || event?.headers?.host || event?.headers?.Host;
-    const proto = String(forwardedProto || "http").split(",")[0].trim().toLowerCase();
-    if (host && (proto === "http" || proto === "https")) {
-      allowed.add(proto + "://" + String(host).split(",")[0].trim());
-    }
-  }
-
+  const allowed = new Set([config.corsOrigin, "http://localhost:8888", "http://127.0.0.1:8888"]);
   if (!allowed.has(normalizedOrigin)) {
     const error = new Error("Forbidden");
     error.statusCode = 403;

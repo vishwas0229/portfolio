@@ -3619,7 +3619,7 @@ window.addEventListener("error", function (event) {
         try {
           let payload;
           try {
-            payload = await fetchJsonSafely(`/.netlify/functions/github?t=${Date.now()}`, { cache: "no-store" });
+            payload = await fetchJsonSafely(`/api/github?t=${Date.now()}`, { cache: "no-store" });
             if (!payload.ok || !payload.data) throw new Error(payload.error || "No live data");
           } catch (_) {
             const direct = await loadGitHubDirect("vishwas0229");
@@ -3780,7 +3780,7 @@ window.addEventListener("error", function (event) {
         try {
           let payload;
           try {
-            payload = await fetchJsonSafely(`/.netlify/functions/leetcode?t=${Date.now()}`, { cache: "no-store" });
+            payload = await fetchJsonSafely(`/api/leetcode?t=${Date.now()}`, { cache: "no-store" });
             if (!payload.ok || !payload.data) throw new Error(payload.error || "No live data");
           } catch (_) {
             const username = "vishwas0229";

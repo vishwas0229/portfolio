@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: node --check assets/js/app.js
+      - run: node --check _public/assets/js/app.js
       - run: npm test
       - run: node scripts/validate-site.mjs
 

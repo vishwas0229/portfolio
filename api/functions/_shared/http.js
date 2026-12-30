@@ -13,21 +13,7 @@ function getOrigin(event) {
 
 function corsHeaders(event) {
   const requestOrigin = String(getOrigin(event) || "").replace(/\/$/, "");
-  const development = String(process.env.NODE_ENV || "").toLowerCase() === "development";
-  const developmentOrigins = new Set(["http://localhost:8888", "http://127.0.0.1:8888"]);
-  const cloudflareRequest = Boolean(
-    event?.headers?.["cf-connecting-ip"] ||
-    event?.headers?.["CF-Connecting-IP"] ||
-    event?.headers?.["cf-ray"] ||
-    event?.headers?.["CF-Ray"]
-  );
-  const tunnelOrigin = development && cloudflareRequest && requestOrigin.startsWith("https://");
-  const sameHostOrigin = (() => {
-    const host = event?.headers?.["x-forwarded-host"] || event?.headers?.["X-Forwarded-Host"] || event?.headers?.host || event?.headers?.Host;
-    const proto = String(event?.headers?.["x-forwarded-proto"] || event?.headers?.["X-Forwarded-Proto"] || "").split(",")[0].trim().toLowerCase();
-    return host && (proto === "http" || proto === "https") ? proto + "://" + String(host).split(",")[0].trim() : "";
-  })();
-  const allowed = tunnelOrigin || developmentOrigins.has(requestOrigin) || requestOrigin === config.corsOrigin || requestOrigin === sameHostOrigin
+  const allowed = ["http://localhost:8888", "http://127.0.0.1:8888", config.corsOrigin].includes(requestOrigin)
     ? requestOrigin
     : config.corsOrigin;
   return {

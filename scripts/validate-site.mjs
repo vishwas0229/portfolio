@@ -1,29 +1,18 @@
-import { readFile } from "node:fs/promises";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
 
-const required = [
-  "index.html",
-  "robots.txt",
-  "sitemap.xml",
-  "netlify.toml",
-  "netlify/functions/health.js",
-  "netlify/functions/github.js",
-  "netlify/functions/leetcode.js"
-];
+for (const file of [
+  "_public/index.html", "_public/admin/index.html", "_public/assets/js/app.js",
+  "_public/assets/images/profile.jpg", "_public/robots.txt", "server/local-server.js",
+  "api/functions/health.js", "api/functions/github.js", "api/functions/leetcode.js"
+]) await access(file);
 
-for (const file of required) await access(file);
-
-const html = await readFile("index.html", "utf8");
-const robots = await readFile("robots.txt", "utf8");
-const sitemap = await readFile("sitemap.xml", "utf8");
-
-const productionUrl = "https://portfolio.postlyfi.in";
-if (!html.includes(`<link rel="canonical" href="${productionUrl}"`)) throw new Error("Canonical URL is not configured for production.");
-if (!html.includes(`<meta property="og:url" content="${productionUrl}"`)) throw new Error("Open Graph URL is not configured for production.");
-if (!robots.includes(`Sitemap: ${productionUrl}/sitemap.xml`)) throw new Error("robots.txt sitemap URL is invalid.");
-if (!sitemap.includes(`<loc>${productionUrl}/</loc>`)) throw new Error("sitemap.xml does not contain the production URL.");
-if ((html.match(/https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js/g) || []).length !== 1) {
-  throw new Error("index.html must load the Cloudflare Insights beacon exactly once.");
+const html = await readFile("_public/index.html", "utf8");
+assert.match(html, /name="robots" content="noindex, nofollow"/);
+assert.match(html, /rel="canonical" href="http:\/\/localhost:8888"/);
+const admin = await readFile("_public/admin/index.html", "utf8");
+const script = await readFile("_public/admin/admin.js", "utf8");
+for (const [, id] of script.matchAll(/\$\("([\w-]+)"\)/g)) {
+  assert.ok(admin.includes('id="' + id + '"'), "Missing admin element " + id);
 }
-
-console.log("Site validation passed.");
+console.log("Local site validation passed.");

@@ -3,11 +3,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { URL } = require("node:url");
 
-const ROOT = path.resolve(__dirname, "..");
-const BACKEND_RUNTIME = process.env.PORTFOLIO_BACKEND_RUNTIME === "netlify" ? "netlify" : "api";
-const FUNCTIONS = path.join(ROOT, BACKEND_RUNTIME, "functions");
+const ROOT = path.resolve(__dirname, "../_public");
+const FUNCTIONS = path.resolve(__dirname, "../api/functions");
 const PORT = Number(process.env.PORT || 8888);
-const HOST = process.env.HOST || "0.0.0.0";
+const HOST = process.env.IN_CONTAINER === "1" ? "0.0.0.0" : "127.0.0.1";
 const MAX_BODY = 64 * 1024;
 
 const ROUTES = {
@@ -44,9 +43,7 @@ const MIME = {
 };
 
 function route(pathname) {
-  const apiPrefix = "/api/";
-  const legacyPrefix = "/.netlify/functions/";
-  const prefix = pathname.startsWith(apiPrefix) ? apiPrefix : pathname.startsWith(legacyPrefix) ? legacyPrefix : null;
+  const prefix = pathname.startsWith("/api/") ? "/api/" : null;
   if (!prefix) return null;
   let value = pathname.slice(prefix.length).replace(/^\/+|\/+$/g, "");
   for (const [prefix, fn] of Object.entries(ROUTES)) {
@@ -137,21 +134,6 @@ async function handleStatic(req, res, url) {
     "cache-control": isHtml ? "no-store, no-cache, must-revalidate" : "public, max-age=3600"
   };
 
-  if (target.endsWith(path.join("admin", "index.html"))) {
-    const rawCookies = req.headers.cookie || req.headers.Cookie || "";
-    const hasAdminSession = rawCookies.includes("portfolio_admin_session=");
-
-    let html = fs.readFileSync(target, "utf8");
-    if (!hasAdminSession) {
-      // Strip out internal administrative console DOM structure for unauthenticated requests
-      html = html.replace(/<section id="appView"[\s\S]*?<\/section>\s*<\/main>/, "</main>");
-    }
-
-    res.writeHead(200, headers);
-    res.end(html);
-    return;
-  }
-
   const stream = fs.createReadStream(target);
   stream.on("error", () => {
     res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
@@ -165,6 +147,16 @@ async function handleStatic(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
+    if (!["localhost", "127.0.0.1"].includes(url.hostname)) {
+      res.writeHead(403);
+      res.end("Local requests only");
+      return;
+    }
+    if (url.pathname === "/admin") {
+      res.writeHead(302, { location: "/admin/" });
+      res.end();
+      return;
+    }
     const apiRoute = route(url.pathname);
 
     if (apiRoute) {
@@ -193,5 +185,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log("Rahul Portfolio Docker server listening on http://" + HOST + ":" + PORT);
+  console.log("Rahul Portfolio local server listening on http://" + HOST + ":" + PORT);
 });

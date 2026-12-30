@@ -1,8 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { validateString, validateEmail, isHoneypotFilled } = require("../netlify/functions/_shared/validation");
-const { checkRateLimit } = require("../netlify/functions/_shared/rate-limit");
+const { validateString, validateEmail, isHoneypotFilled } = require("../api/functions/_shared/validation");
+const { checkRateLimit } = require("../api/functions/_shared/rate-limit");
 
 test("validateString trims input and enforces max length", () => {
   assert.equal(validateString("  Rahul  ", { field: "name", max: 10 }).value, "Rahul");

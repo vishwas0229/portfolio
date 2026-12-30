@@ -1,34 +1,6 @@
 const $=id=>document.getElementById(id);
-const LOCAL_ADMIN_HOST = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
-const NGROK_TUNNEL_HOST = /(^|\.)ngrok-free\.(dev|app)$/i.test(window.location.hostname);
-const USE_SAME_ORIGIN_API = LOCAL_ADMIN_HOST || NGROK_TUNNEL_HOST;
-const API_BASE_URL=String(window.ADMIN_API_BASE_URL||(USE_SAME_ORIGIN_API?window.location.origin:"https://api.postlyfi.in")).replace(/\/$/,"");
+const API_BASE_URL=window.location.origin;
 let csrfToken="";
-let firebaseAuth=null;
-let firebaseInitPromise=null;
-
-async function initFirebaseAuth(){
-  if(firebaseInitPromise)return firebaseInitPromise;
-  firebaseInitPromise=(async()=>{
-    if(!window.firebase?.auth)return null;
-    try{
-      const response=await fetch("/__/firebase/init.json",{cache:"no-store"});
-      if(!response.ok)throw new Error("Firebase configuration unavailable");
-      const config=await response.json();
-      if(!firebase.apps.length)firebase.initializeApp(config);
-      firebaseAuth=firebase.auth();
-      await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
-      return firebaseAuth;
-    }catch(error){
-      console.warn("[admin] Firebase Authentication unavailable; legacy login remains available.",error);
-      firebaseAuth=null;
-      return null;
-    }
-  })();
-  return firebaseInitPromise;
-}
-
-if (!USE_SAME_ORIGIN_API) void initFirebaseAuth();
 let projects=[];
 let certificates=[];
 let sessionTimerHandle=null;
@@ -56,7 +28,7 @@ async function api(path,options={}){
     return data;
   }catch(error){
     if(error?.name==="AbortError"){
-      const timeoutError=new Error("Request timed out. Check that the API and Firestore are available.");
+      const timeoutError=new Error("Request timed out. Check that the API and MySQL are available.");
       timeoutError.status=408;
       throw timeoutError;
     }
@@ -153,38 +125,10 @@ $("loginForm").addEventListener("submit",async e=>{
   try{
     const email=$("loginEmail").value.trim();
     const password=$("loginPassword").value;
-    let d;
-
-    const auth=USE_SAME_ORIGIN_API ? null : await initFirebaseAuth();
-    if(!auth&&!USE_SAME_ORIGIN_API){
-      throw new Error("Firebase Authentication could not start. Check that the admin page is hosted by Firebase Hosting and the Firebase web app is configured.");
-    }
-    if(auth){
-      $("loginStatus").textContent="Authenticating with Firebase…";
-      try{
-        const credential=await auth.signInWithEmailAndPassword(email,password);
-        const firebaseIdToken=await credential.user.getIdToken(true);
-        d=await api("/api/admin/login",{
-          method:"POST",
-          body:new URLSearchParams({firebaseIdToken}).toString(),
-          contentType:"application/x-www-form-urlencoded;charset=UTF-8"
-        });
-        await auth.signOut();
-      }catch(firebaseError){
-        try{await auth.signOut()}catch(_){}
-        const code=firebaseError?.code||"";
-        if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found"||code==="auth/invalid-email"){
-          throw new Error("Invalid email or password.");
-        }
-        throw firebaseError;
-      }
-    }else{
-      d=await api("/api/admin/login",{
-        method:"POST",
-        body:JSON.stringify({email,password})
-      });
-    }
-
+    const d=await api("/api/admin/login",{
+      method:"POST",
+      body:JSON.stringify({email,password})
+    });
     if(!d || !d.authenticated || !d.csrfToken) throw new Error("Admin authentication failed. Please try again.");
     csrfToken=d.csrfToken||"";
     showApp(d.user);
@@ -255,24 +199,29 @@ $("refreshAnalytics").addEventListener("click",loadAnalytics);
 $("analyticsDays").addEventListener("change",loadAnalytics);
 loadSession();
 
-$("accountResetBtn").addEventListener("click",async()=>{
-  const email=$("accountEmail").value.trim();
-  const auth=await initFirebaseAuth();
-  if(!auth){
-    $("accountStatus").textContent="Firebase Authentication is unavailable. Check Firebase Hosting configuration.";
+$("accountSaveBtn").addEventListener("click",async()=>{
+  const button=$("accountSaveBtn");
+  const status=$("accountStatus");
+  const currentPassword=$("currentPassword").value;
+  const newPassword=$("newPassword").value;
+  if(!currentPassword || newPassword.length<12){
+    status.textContent="Enter your current password and a new password of at least 12 characters.";
     return;
   }
-  $("accountResetBtn").disabled=true;
-  $("accountStatus").textContent="Sending password reset email…";
+  button.disabled=true;
   try{
-    await auth.sendPasswordResetEmail(email);
-    $("accountStatus").textContent="Password reset email sent to "+email+".";
-  }catch(err){
-    $("accountStatus").textContent=err.code==="auth/too-many-requests"
-      ?"Too many requests. Please wait and try again."
-      :"Could not send the reset email. Check Firebase Authentication email settings.";
+    const result=await api("/api/admin/account",{
+      method:"PATCH",csrf:true,body:JSON.stringify({currentPassword,newPassword})
+    });
+    csrfToken=result.csrfToken;
+    startSessionTimer(Date.now()+result.expiresIn*1000);
+    status.textContent="Password updated.";
+  }catch(error){
+    status.textContent=error.message;
   }finally{
-    $("accountResetBtn").disabled=false;
+    $("currentPassword").value="";
+    $("newPassword").value="";
+    button.disabled=false;
   }
 });
 

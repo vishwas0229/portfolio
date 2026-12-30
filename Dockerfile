@@ -1,8 +1,8 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
 ENV NODE_ENV=production
 ENV PORT=8888
-ENV HOST=0.0.0.0
+ENV IN_CONTAINER=1
 
 WORKDIR /app
 

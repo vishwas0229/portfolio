@@ -5,7 +5,7 @@ const {
   checkRateLimit,
   resetRateLimit,
   rateLimitHeaders
-} = require("../netlify/functions/_shared/rate-limit");
+} = require("../api/functions/_shared/rate-limit");
 
 test("rate limit blocks after the configured number of attempts", () => {
   const key = "test-login-limit-" + Date.now();
