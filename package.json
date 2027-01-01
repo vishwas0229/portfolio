@@ -6,12 +6,19 @@
     "node": ">=22.9"
   },
   "dependencies": {
-    "mysql2": "3.27.0"
+    "@fontsource-variable/inter": "6.0.2",
+    "@fortawesome/fontawesome-free": "6.5.0",
+    "mysql2": "3.27.0",
+    "three": "0.128.0"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "db:setup": "node --env-file-if-exists=.env scripts/setup-local-db.js",
     "start": "node --env-file-if-exists=.env server/local-server.js",
-    "check": "node --check _public/assets/js/app.js && node --check _public/admin/admin.js && node scripts/validate-site.mjs && npm test"
+    "check": "node --check _public/assets/js/app.js && node --check _public/assets/js/desk.mjs && node --check _public/admin/admin.js && node scripts/validate-site.mjs && npm test",
+    "test:layout": "node tests/integration/layout.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }

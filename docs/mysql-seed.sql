@@ -29,7 +29,7 @@ VALUES
   ('Portfolio','portfolio',
    'Interactive 3D portfolio website with animated navigation and a responsive Simple View.',
    'Built to showcase projects, education, skills, certifications, and developer links in an interactive experience.',
-   JSON_ARRAY('Three.js','GSAP','JavaScript','HTML','CSS'),
+   JSON_ARRAY('Three.js','JavaScript','HTML','CSS'),
    'https://github.com/vishwas0229/portfolio',
    'http://localhost:8888/', TRUE, 30, TRUE)
 ON DUPLICATE KEY UPDATE

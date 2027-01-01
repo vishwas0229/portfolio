@@ -40,9 +40,8 @@ While building this project, I focused on:
 
 - HTML, CSS, JavaScript  
 - Three.js  
-- GSAP (Animations)  
 - Font Awesome  
-- Google Fonts  
+- Inter Variable via Fontsource
 - Node.js + MySQL  
 
 ---
@@ -97,7 +96,7 @@ If you like this project, consider giving it a ⭐ on GitHub!
 
 ## Run locally with Node.js and MySQL
 
-Install Node.js 22.9 or newer and MySQL 8 or newer. Start your local MySQL service. The portfolio and API run together on `127.0.0.1`. Fonts, client libraries and live profile statistics still use the internet.
+Install Node.js 22.9 or newer and MySQL 8 or newer. Start your local MySQL service. The portfolio and API run together on `127.0.0.1`. Fonts, icons and Three.js are installed with npm. Live GitHub and LeetCode data, the contribution graph and external links need internet access.
 
 ### First run on Windows
 
@@ -140,6 +139,12 @@ The setup command creates the schema and initial records in a new or empty datab
 
 On a fresh installation, sign in with `admin@localhost` and `Admin@12345678`. Change the password under Account. Leave `ADMIN_SESSION_SECRET` empty for fresh sessions on restart or set a private random value of at least 32 characters. Keep `.env` private.
 
+### Using the portfolio
+
+Open the resume, projects, contact form, profile stats or game from the home screen. These sections work without WebGL. Use **Print / Save PDF** in the resume to open the system print dialog.
+
+**Explore 3D desk** loads the scene on demand. On a phone, swipe or use the arrows to move between objects. Tap the label to open a section. On a desktop, drag to look around and scroll to zoom. **Back to desk** exits globe view. **Home** stops rendering and returns to the quick links.
+
 ### Later runs
 
 Start MySQL, then run `npm start`. Stop the Node server with Ctrl+C.
@@ -149,6 +154,9 @@ Start MySQL, then run `npm start`. Stop the Node server with Ctrl+C.
 ```sh
 npm run check
 npm audit --omit=dev
+npm run test:layout
 ```
+
+The layout suite uses installed Google Chrome or the executable specified by `CHROME_PATH`. It starts a separate loopback server and uses test responses for the API, so it can run without a database. It checks phone, landscape, tablet and desktop sizes, admin navigation, keyboard focus, and the WebGL fallback. Set `CHECK_WEBGL=1` to exercise the rendered desk, all four objects and orientation changes as well.
 
 CI tests the app against the runner's own MySQL service, including login, projects, certificates, contact messages and analytics.

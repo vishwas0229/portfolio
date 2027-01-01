@@ -70,3 +70,23 @@ test("mutations require a record filter", async () => {
   await assert.rejects(update("projects", "", { title: "Test" }), /Missing update filter/);
   await assert.rejects(remove("certificates", ""), /Missing delete filter/);
 });
+
+test("the desk, preview, type and icons are available locally without exposing node_modules", async () => {
+  const assets = {
+    "/assets/js/desk.mjs":"text/javascript", "/assets/images/globe.png":"image/png",
+    "/assets/images/desk.webp":"image/webp", "/vendor/three.min.js":"text/javascript",
+    "/vendor/css/all.min.css":"text/css", "/vendor/inter.woff2":"font/woff2",
+    "/vendor/webfonts/fa-regular-400.woff2":"font/woff2",
+    "/vendor/webfonts/fa-brands-400.woff2":"font/woff2",
+    "/vendor/webfonts/fa-solid-900.woff2":"font/woff2"
+  };
+  for (const [pathname, type] of Object.entries(assets)) {
+    const response = await fetch(base + pathname);
+    assert.ok((await response.arrayBuffer()).byteLength > 0);
+    assert.equal(response.status, 200, pathname);
+    assert.equal(response.headers.get("content-type").split(";")[0], type, pathname);
+  }
+  for (const path of ["/vendor/three/package.json", "/node_modules/three/build/three.min.js", "/vendor/mysql2/index.js"]) {
+    assert.equal((await fetch(base + path)).status, 404);
+  }
+});

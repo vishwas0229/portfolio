@@ -2,26 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>Rahul | Portfolio</title>
   <meta name="description" content="3D interactive portfolio by Rahul showcasing App Development, software projects, skills, education, certifications, and interactive experiences." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="author" content="Rahul" />
   <meta name="theme-color" content="#030812" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="keywords" content="Rahul, portfolio, 3D portfolio, interactive portfolio, app developer, Three.js, GSAP, app developer, Delhi" />
+  <meta name="keywords" content="Rahul, portfolio, 3D portfolio, interactive portfolio, app developer, Three.js, Delhi" />
   <link rel="canonical" href="http://localhost:8888" />
-  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
-  <link rel="shortcut icon" href="./favicon.ico" />
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2" />
   <link rel="manifest" href="./site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="dns-prefetch" href="//fonts.googleapis.com" />
-  <link rel="dns-prefetch" href="//fonts.gstatic.com" />
-  <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css" />
-  <link rel="stylesheet" href="./assets/css/main.css" />
+  <link rel="preload" href="/vendor/inter.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/vendor/css/all.min.css" />
+  <link rel="stylesheet" href="./assets/css/main.css?v=2" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Rahul | Developer Portfolio" />
   <meta property="og:description" content="Rahul is a Computer Science student and aspiring software developer passionate about building web and mobile applications. Explore his projects, technical skills, programming experience, and journey in software development, app development, and data analytics.">
@@ -33,7 +27,7 @@
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Rahul | Developer Portfolio" />
-  <meta name="twitter:description" Rahul is a Computer Science student and aspiring software developer passionate about building web and mobile applications. Explore his projects, technical skills, programming experience, and journey in software development, app development, and data analytics." />
+  <meta name="twitter:description" content="Explore Rahul’s app development projects, resume and interactive 3D desk." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -77,82 +71,61 @@
 
   <div id="app">
     <canvas class="webgl" aria-label="Interactive 3D portfolio scene"></canvas>
-    <div class="noise"></div>
-    <div class="vignette"></div>
-    <div class="globe-screen-blur" id="globeScreenBlur"></div>
-    <div class="scanline"></div>
 
-    <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Building portfolio">
-      <div class="loader-box minimal-loader-box">
-        <div class="morph-loader" aria-hidden="true">
-          <span class="morph-loader-core"></span>
-        </div>
-        <div class="loader-copy">
-          <strong>Building Portfolio</strong>
-        </div>
-      </div>
-    </div>
-    <div class="error-box" id="errorBox">
-      <div>
-        <h2>3D libraries did not load</h2>
-        <p>Please make sure your device has internet access because this file loads Three.js and GSAP from CDN. Then refresh the page.</p>
-      </div>
-    </div>
-
-    <section class="screen" id="introScreen" aria-label="Portfolio intro">
-      <div class="intro-card">
-        <div class="intro-content">
-          <div class="eyebrow"><span class="dot"></span> Welcome to Rahul’s Interactive Portfolio</div>
-          <div class="intro-mobile-roleline" aria-label="Profile summary">
-            <span>Aspiring App Developer</span>
-            <span>Delhi, India</span>
+    <main id="introScreen">
+      <div class="landing">
+        <header class="masthead">
+          <a href="/admin/" aria-label="Rahul, open admin console" class="wordmark"><span aria-hidden="true">&lt;/&gt;</span> Rahul</a>
+          <nav aria-label="Social links and contact">
+          <div class="hud-social-links" aria-label="Social links">
+            <a class="hud-social-icon" href="https://github.com/vishwas0229" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a class="hud-social-icon" href="https://www.instagram.com/vishwas_._29/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a class="hud-social-icon" href="https://linkedin.com/in/vishwas29/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a class="hud-social-icon" href="https://x.com/vishwas_29" target="_blank" rel="noopener" aria-label="X" title="X"><i class="fa-brands fa-x-twitter"></i></a>
           </div>
-          <h1 class="intro-title">Hi, I am <span>Rahul</span></h1>
-          <p class="intro-subtitle">
-            <span class="copy-desktop">This isn’t a typical portfolio, it’s built to be experienced. Explore Rahul’s App Development journey, GitHub projects, skills, education, and certifications through an interactive 3D desk experience. For the best experience, view it on desktop.</span>
-            <span class="copy-mobile">An immersive 3D portfolio focused on App Development, interactive navigation, and smooth camera motions.
-Get best experience on desktop.</span>
-          </p>
-          <button class="primary-btn" id="beginBtn" type="button" aria-label="Begin portfolio experience">
-            <span>Start Exploring</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
+            <button class="glass-btn contact-btn" id="contactBtn" aria-controls="feedbackModal"><i class="fa-regular fa-envelope" aria-hidden="true"></i> Contact</button>
+          </nav>
+        </header>
+        <section class="hero" aria-labelledby="heroName">
+          <div class="hero-copy">
+            <div class="hero-role"><span></span> App developer <b>•</b> Delhi, India</div>
+            <h1 id="heroName">Hi, I’m <em>Rahul.</em></h1>
+            <p>I build mobile apps and interactive web experiences. Step into my 3D workspace or jump straight to my work.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <img src="./assets/images/desk.webp" width="1560" height="1080" alt="" fetchpriority="high">
+          </div>
+          <div class="hero-actions">
+            <button id="beginBtn" class="primary" type="button"><i class="fa-solid fa-cube" aria-hidden="true"></i><span>Explore 3D desk</span></button>
+            <button id="resumeBtn" class="glass-btn" aria-controls="simpleViewModal"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> View resume</button>
+          </div>
+          <p id="sceneStatus" role="status"></p>
+        </section>
+        <nav class="dock" aria-label="Quick access">
+          <button id="projectsBtn" aria-controls="portfolioModal">
+            <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+            <span>Projects<small>Work &amp; certificates</small></span>
           </button>
-          <div class="intro-feature-grid" aria-label="Portfolio highlights">
-            <div class="intro-feature-card">
-              <span class="intro-feature-index">Explore</span>
-              <strong>Explore the Desk</strong>
-              <p>
-                <span class="copy-desktop">Interactive objects, hidden details, and smooth camera transitions across the desk environment.</span>
-                <span class="copy-mobile">Move through the desk setup with interactive objects and guided transitions.</span>
-              </p>
-            </div>
-            <div class="intro-feature-card">
-              <span class="intro-feature-index">Simple View</span>
-              <strong>Resume & Projects</strong>
-              <p>
-                <span class="copy-desktop">A distraction-free resume and project browsing experience for quick review.</span>
-                <span class="copy-mobile">Open a clean, professional view of my resume without any distraction</span>
-              </p>
-            </div>
-            <div class="intro-feature-card">
-              <span class="intro-feature-index">Interactive Extras</span>
-              <strong>Games, Feedback & Motion</strong>
-              <p>
-                <span class="copy-desktop">Mini-games, feedback support, object animations, and experimental portfolio features.</span>
-                <span class="copy-mobile">See the playful side through mini-games, feedback, and motion details.</span>
-              </p>
-            </div>
-          </div>
-        </div>
+          <button id="gitBtn" aria-controls="snakeModal">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+            <span>GitHub<small>Activity &amp; languages</small></span>
+          </button>
+          <button id="codeBtn" aria-controls="leetcodeModal">
+            <i class="fa-solid fa-code" aria-hidden="true"></i>
+            <span>LeetCode<small>Problem solving</small></span>
+          </button>
+          <button id="playBtn" aria-controls="gameModal">
+            <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+            <span>Quick break<small>Play tic-tac-toe</small></span>
+          </button>
+        </nav>
       </div>
-    </section>
+    </main>
 
-    <div class="hud" id="hud">
+    <div class="hud" id="hud" inert>
       <div class="hud-top">
         <a class="brand-chip secret-admin-button" href="/admin/" aria-label="Open admin console">Rahul</a>
-        <div class="hint-chip" id="hintChip" aria-hidden="true"></div>
+        <button id="exitGlobe" hidden>Back to desk</button>
         <div class="hud-ui-controls">
           <div class="hud-social-links" aria-label="Social links">
             <a class="hud-social-icon" href="https://github.com/vishwas0229" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
@@ -161,8 +134,7 @@ Get best experience on desktop.</span>
             <a class="hud-social-icon" href="https://x.com/vishwas_29" target="_blank" rel="noopener" aria-label="X" title="X"><i class="fa-brands fa-x-twitter"></i></a>
           </div>
           <button class="ui-visibility-toggle" id="uiVisibilityToggle" type="button" aria-pressed="true" aria-label="Toggle interactive object labels" title="Interactive labels visible">
-            <span class="ui-toggle-track" aria-hidden="true"><span class="ui-toggle-thumb"></span></span>
-            <span class="ui-toggle-label">UI Visibility</span>
+            <span class="ui-toggle-label">Labels</span>
             <span class="ui-toggle-state">On</span>
           </button>
         </div>
@@ -170,7 +142,7 @@ Get best experience on desktop.</span>
       <div class="hud-actions">
         <div class="hud-action-group" role="group" aria-label="Scene controls">
           <button class="glass-btn" id="simpleViewBtn" type="button">Simple View</button>
-          <button class="glass-btn" id="restartBtn" type="button">Restart</button>
+          <button class="glass-btn" id="restartBtn" type="button">Home</button>
         </div>
         <div class="hud-action-group" role="group" aria-label="Developer profile panels">
           <button class="glass-btn github-btn" id="snakeViewBtn" type="button">GitHub Activity</button>
@@ -181,11 +153,11 @@ Get best experience on desktop.</span>
 
     <div class="click-layer">
       <button class="click-target file-target" id="fileTarget" type="button" aria-label="Open portfolio file" aria-controls="portfolioModal">
-        <span class="target-label">Open File</span>
+        <span class="target-label">Open file</span>
       </button>
 
       <button class="click-target controller-target" id="controllerTarget" type="button" aria-label="Open retro handheld Tic-Tac-Toe game" aria-controls="gameModal">
-        <span class="target-label">Open Gamepad</span>
+        <span class="target-label">Play game</span>
       </button>
 
       <button class="click-target pen-target" id="penTarget" type="button" aria-label="Open feedback box" aria-controls="feedbackModal">
@@ -193,10 +165,9 @@ Get best experience on desktop.</span>
       </button>
 
       <button class="click-target globe-target" id="globeTarget" type="button" aria-label="View globe">
-        <span class="target-label">View Globe</span>
+        <span class="target-label">View globe</span>
       </button>
     </div>
-    <button class="mobile-swipe-arrow" id="mobileSwipeArrow" type="button" aria-label="Move right">&#8594;</button>
     <div class="mobile-nav-arrows" id="mobileNavArrows" aria-label="Desk navigation">
       <button class="mobile-nav-arrow mobile-nav-left" id="mobileNavLeft" type="button" aria-label="Move left">&#8592;</button>
       <button class="mobile-nav-arrow mobile-nav-right" id="mobileNavRight" type="button" aria-label="Move right">&#8594;</button>
@@ -236,33 +207,28 @@ Get best experience on desktop.</span>
         </div>
 
         <form class="feedback-form" id="feedbackForm" name="portfolio-feedback" method="POST" action="/api/contact">
-          <input type="hidden" id="feedbackFormName" name="form-name" value="portfolio-feedback" />
           <p hidden><label>Do not fill this out: <input name="bot-field" /></label></p>
           <div class="feedback-chat-area" aria-live="polite">
             <div class="feedback-message assistant-message">
-              <span class="feedback-avatar">SR</span>
+              <span class="feedback-avatar">R</span>
               <div class="feedback-bubble">Hi! Share what you liked, what felt confusing, or what I should improve next.</div>
             </div>
           </div>
 
           <label class="feedback-field-label" for="feedbackName">Name <span>(required)</span></label>
-          <input class="feedback-input" id="feedbackName" name="name" type="text" maxlength="70" placeholder="Your name" autocomplete="name" required />
+          <input class="feedback-input" id="feedbackName" name="name" type="text" minlength="2" maxlength="70" placeholder="Your name" autocomplete="name" required />
 
           <label class="feedback-field-label" for="feedbackEmail">Email <span>(required)</span></label>
           <input class="feedback-input" id="feedbackEmail" name="email" type="email" maxlength="160" placeholder="you@example.com" autocomplete="email" required />
 
           <label class="feedback-field-label" for="feedbackText">Feedback</label>
           <div class="feedback-composer">
-            <textarea id="feedbackText" name="message" rows="5" maxlength="1400" placeholder="Write your feedback here..." required></textarea>
+            <textarea id="feedbackText" name="message" rows="4" minlength="2" maxlength="1400" placeholder="Write your feedback here..." required></textarea>
             <button class="feedback-send" id="saveFeedbackBtn" type="submit" aria-label="Save feedback">
               <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
             </button>
           </div>
-<input type="hidden" id="feedbackPage" name="page" value="" />
-          <input type="hidden" id="feedbackCreatedAt" name="createdAt" value="" />
           <p class="feedback-status" id="feedbackStatus" role="status"></p>
-          <p id="feedbackFolderHint" hidden aria-hidden="true"></p>
-          <button id="chooseFeedbackFolderBtn" type="button" hidden aria-hidden="true"></button>
         </form>
       </div>
     </section>
@@ -282,10 +248,10 @@ Get best experience on desktop.</span>
             <div class="book-spread" id="bookSpread">
               <article class="page" id="resumeBookPage">
                 <div class="page-inner">
-                  <div class="page-label">Page 01 / Resume</div>
+                  <div class="page-label">01 / Resume</div>
 
                   <div class="resume-hero">
-                    <div class="resume-profile-photo"><img src="./assets/images/profile.jpg" alt="Rahul profile photo"></div>
+                    <div class="resume-profile-photo"><img loading="lazy" src="./assets/images/profile.jpg" width="92" height="92" alt="Rahul profile photo"></div>
                     <h2>Rahul</h2>
                     <p>Computer Science student passionate about software development, Data Structures &amp; Algorithms, Cyber Security, Artificial Intelligence, and application development. I enjoy learning by building practical projects and exploring modern technologies.</p>
                     <div class="resume-pills">
@@ -394,11 +360,11 @@ Get best experience on desktop.</span>
 
               <article class="page" id="projectsBookPage">
                 <div class="page-inner">
-                  <div class="page-label">Page 02 / Projects</div>
+                  <div class="page-label">02 / Projects</div>
 
                   <section class="section-card">
                     <div class="section-title"><span class="icon"><i class="fa-solid fa-code-branch"></i></span> GitHub Projects</div>
-                    <p id="projectsApiStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:rgba(220,235,245,.62);font-size:.82rem">Loading project data…</p>
+                    <p id="projectsApiStatus" role="status" aria-live="polite">Loading project data…</p>
                     <div class="project-grid" id="dynamicProjectGrid">
                       <div class="project-card">
                         <h4>DSA Problems</h4>
@@ -426,9 +392,9 @@ Get best experience on desktop.</span>
                         <ul>
                           <li>Interactive 3D portfolio website with animated navigation and a responsive Simple View.</li>
                           <li>Built to showcase projects, education, skills, certifications, and developer links in an interactive experience.</li>
-                          <li><strong>Tech:</strong> HTML, CSS, JavaScript, Three.js, GSAP</li>
+                          <li><strong>Tech:</strong> HTML, CSS, JavaScript, Three.js</li>
                         </ul>
-                        <div class="project-meta"><span>Three.js</span><span>GSAP</span><span>JavaScript</span><span>3D UI</span></div>
+                        <div class="project-meta"><span>Three.js</span><span>JavaScript</span><span>3D UI</span></div>
                         <p class="project-links"><a href="https://github.com/vishwas0229/portfolio" target="_blank" rel="noopener">GitHub</a> &nbsp;•&nbsp; <a href="http://localhost:8888/" target="_blank" rel="noopener">Local demo</a></p>
                       </div>
                     </div>
@@ -436,7 +402,7 @@ Get best experience on desktop.</span>
 
                   <section class="section-card">
                     <div class="section-title"><span class="icon"><i class="fa-solid fa-certificate"></i></span> Certifications &amp; Training</div>
-                    <p id="certificatesApiStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:rgba(220,235,245,.62);font-size:.82rem">Loading certificate data…</p>
+                    <p id="certificatesApiStatus" role="status" aria-live="polite">Loading certificate data…</p>
                     <ul class="cert-list" id="dynamicCertificateList">
                       <li><strong>Diploma in Computer Applications</strong><span class="cert-desc">Certification · Delhi Institute of Computer Education, New Delhi · CGPA: 9.857</span></li>
                       <li><strong>5-Day AI Agents Intensive Course with Google</strong><span class="cert-desc">Kaggle &times; Google AI Agents intensive course / badge.</span></li>
@@ -465,13 +431,11 @@ Get best experience on desktop.</span>
           <div class="mobile-page-nav">
             <button class="nav-btn" id="prevPageBtn" type="button" aria-label="Previous page">&#8249;</button>
             <div class="page-dots" id="pageDots" aria-label="Page indicators">
-              <button class="page-dot active" data-page="0" type="button" aria-label="Go to resume page"></button>
-              <button class="page-dot" data-page="1" type="button" aria-label="Go to projects page"></button>
+              <button class="page-dot active" data-page="0" type="button">Resume</button>
+              <button class="page-dot" data-page="1" type="button">Projects</button>
             </div>
-            <div class="page-counter" id="pageCounter">1 / 2</div>
             <button class="nav-btn" id="nextPageBtn" type="button" aria-label="Next page">&#8250;</button>
           </div>
-          <div class="desktop-note"></div>
         </div>
       </div>
     </section>
@@ -480,11 +444,16 @@ Get best experience on desktop.</span>
       <div class="simple-panel" role="dialog" aria-modal="true" aria-labelledby="simpleViewModalTitle">
         <div class="modal-top">
           <div class="modal-title">
-            <strong id="simpleViewModalTitle">Simple View</strong>
+            <strong id="simpleViewModalTitle">Rahul’s resume</strong>
           </div>
           <button class="close-btn-main" id="closeSimpleViewBtn" type="button" aria-label="Close simple view">&times;</button>
         </div>
-        <iframe class="simple-frame" id="simpleFrame" title="Simple resume view"></iframe>
+        <div class="resume-toolbar">
+          <button id="expandResume">Expand all</button>
+          <button id="collapseResume">Collapse all</button>
+          <button id="printResume"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save PDF</button>
+        </div>
+        <div class="simple-paper" id="simplePaper"></div>
       </div>
     </section>
 
@@ -501,7 +470,7 @@ Get best experience on desktop.</span>
         <section class="github-dashboard" aria-label="Live GitHub dashboard">
           <div class="github-dashboard-head">
             <div><strong>GitHub Progress</strong><span id="githubStatus">Loading live GitHub data…</span></div>
-            
+
           </div>
           <div class="github-stats-grid">
             <div class="github-stat"><span>Repositories</span><strong id="ghRepos">—</strong></div>
@@ -518,10 +487,9 @@ Get best experience on desktop.</span>
               </div>
               <div class="contribution-live-frame github-snake-frame">
                 <picture>
-                  <source id="snakeDarkSource" media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishwas0229/vishwas0229/output/github-contribution-grid-snake-dark.svg">
-                  <source id="snakeLightSource" media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/vishwas0229/vishwas0229/output/github-contribution-grid-snake.svg">
-                  <img id="snakeLiveImage" src="https://raw.githubusercontent.com/vishwas0229/vishwas0229/output/github-contribution-grid-snake.svg" alt="Live GitHub contribution snake" loading="lazy">
+                  <img id="snakeLiveImage" hidden alt="Live GitHub contribution snake" loading="lazy">
                 </picture>
+                <p id="snakeFallback" hidden>Contribution graph unavailable. Open GitHub to view my activity.</p>
               </div>
             </section>
             <section class="github-chart-card">
@@ -566,7 +534,7 @@ Get best experience on desktop.</span>
         </div>
         <div class="leetcode-toolbar">
           <div><strong id="leetcodeUsername">vishwas0229</strong><span id="leetcodeStatus">Loading live data…</span></div>
-          
+
         </div>
         <div class="leetcode-stats-grid">
           <div class="leetcode-stat"><span>Total Solved</span><strong id="lcTotal">—</strong></div>
@@ -584,8 +552,8 @@ Get best experience on desktop.</span>
 
         <div class="lc-chart-grid">
           <section class="lc-chart-card">
-            <div class="lc-card-head"><div><strong>Question Distribution</strong><span>Problems solved by difficulty</span></div><b id="lcDonutTotal">8</b></div>
-            <div class="lc-donut-row"><div class="lc-donut" id="lcDonut"><div><strong id="lcDonutCenter">8</strong><span>Solved</span></div></div><div class="lc-donut-legend"><div><i class="easy-dot"></i><span>Easy</span><b id="lcLegendEasy">—</b></div><div><i class="medium-dot"></i><span>Medium</span><b id="lcLegendMedium">—</b></div><div><i class="hard-dot"></i><span>Hard</span><b id="lcLegendHard">—</b></div></div></div>
+            <div class="lc-card-head"><div><strong>Question Distribution</strong><span>Problems solved by difficulty</span></div><b id="lcDonutTotal">—</b></div>
+            <div class="lc-donut-row"><div class="lc-donut" id="lcDonut"><div><strong id="lcDonutCenter">—</strong><span>Solved</span></div></div><div class="lc-donut-legend"><div><i class="easy-dot"></i><span>Easy</span><b id="lcLegendEasy">—</b></div><div><i class="medium-dot"></i><span>Medium</span><b id="lcLegendMedium">—</b></div><div><i class="hard-dot"></i><span>Hard</span><b id="lcLegendHard">—</b></div></div></div>
           </section>
           <section class="lc-chart-card">
             <div class="lc-card-head"><div><strong>Difficulty Progress</strong><span>Completed vs available</span></div></div>
@@ -596,7 +564,7 @@ Get best experience on desktop.</span>
             </div>
           </section>
           <section class="lc-chart-card lc-month-card">
-            <div class="lc-card-head"><div><strong>Monthly Activity</strong><span>Submissions by month</span></div><b id="lcYearLabel">2026</b></div>
+            <div class="lc-card-head"><div><strong>Monthly Activity</strong><span>Submissions by month</span></div><b id="lcYearLabel">—</b></div>
             <div id="lcMonthlyChart" class="lc-monthly-chart"></div>
           </section>
           <section class="lc-chart-card">
@@ -610,7 +578,7 @@ Get best experience on desktop.</span>
 
     <div class="game-modal" id="gameModal" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle" aria-hidden="true">
       <div class="game-box" tabindex="-1">
-        <button class="close-btn" id="closeGameBtn" type="button" aria-label="Close Tic-Tac-Toe game" onclick="closeGame()">&times;</button>
+        <button class="close-btn" id="closeGameBtn" type="button" aria-label="Close Tic-Tac-Toe game" >&times;</button>
         <div class="game-title" id="gameModalTitle">Tic-Tac-Toe</div>
         <div class="game-hud">
           <span>You: X</span>
@@ -621,18 +589,13 @@ Get best experience on desktop.</span>
         </div>
         <div class="board" id="board" role="group" aria-label="Tic-Tac-Toe board"></div>
         <div class="bottom-controls">
-          <button class="btn" onclick="resetGame()">Restart</button>
+          <button class="btn" id="resetGameBtn">Restart</button>
         </div>
         <div id="winPopup" role="status" aria-live="polite"></div>
       </div>
     </div>
 
-    <div class="transition-shade" id="transitionShade"></div>
-    <div class="floating-toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="mobile-warning" aria-hidden="true"></div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="./assets/js/app.js"></script>
+  <script defer src="./assets/js/app.js?v=2"></script>
 </body>
 </html>

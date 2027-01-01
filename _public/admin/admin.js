@@ -40,7 +40,7 @@ async function api(path,options={}){
     clearTimeout(timeoutId);
   }
 }
-function showLogin(message=""){clearSessionTimer();$("appView").hidden=true;$("loginView").hidden=false;csrfToken="";if(message){$("loginStatus").textContent=message;$("loginStatus").className="status status-info"}}
+function showLogin(message=""){closeMobileNav();clearSessionTimer();$("appView").hidden=true;$("loginView").hidden=false;csrfToken="";if(message){$("loginStatus").textContent=message;$("loginStatus").className="status status-info"}}
 function showApp(user){
   $("loginView").hidden=true;
   $("appView").hidden=false;
@@ -231,15 +231,20 @@ $("accountSaveBtn").addEventListener("click",async()=>{
 
 function closeMobileNav(){
   const dashboard=$("appView");
+  const wasOpen=dashboard.classList.contains("nav-open");
   dashboard.classList.remove("nav-open");
+  dashboard.querySelector(".dashboard-main").removeAttribute("inert");
   const toggle=$("mobileNavToggle");
   if(toggle)toggle.setAttribute("aria-expanded","false");
   const backdrop=$("sidebarBackdrop");
   if(backdrop)backdrop.hidden=true;
+  if(wasOpen && toggle)toggle.focus({preventScroll:true});
 }
 function openMobileNav(){
   const dashboard=$("appView");
   dashboard.classList.add("nav-open");
+  dashboard.querySelector(".dashboard-main").setAttribute("inert","");
+  dashboard.querySelector(".tabs .active")?.focus();
   const toggle=$("mobileNavToggle");
   if(toggle)toggle.setAttribute("aria-expanded","true");
   const backdrop=$("sidebarBackdrop");
@@ -249,6 +254,12 @@ $("mobileNavToggle").addEventListener("click",()=>{
   $("appView").classList.contains("nav-open")?closeMobileNav():openMobileNav();
 });
 $("sidebarBackdrop").addEventListener("click",closeMobileNav);
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && $("appView").classList.contains("nav-open"))closeMobileNav();
+});
+window.addEventListener("resize",()=>{
+  if(window.innerWidth>820 && $("appView").classList.contains("nav-open"))closeMobileNav();
+});
 
 $("loginPasswordToggle").addEventListener("click",()=>{
   const input=$("loginPassword");

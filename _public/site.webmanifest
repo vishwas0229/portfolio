@@ -1,9 +1,10 @@
 {
   "name": "Rahul Portfolio",
-  "short_name": "SRS Portfolio",
+  "short_name": "Rahul",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#030812",
   "theme_color": "#030812",
+  "icons": [{"src":"/favicon.ico","sizes":"16x16 32x32 48x48","type":"image/x-icon"}],
   "description": "Interactive 3D portfolio by Rahul."
 }

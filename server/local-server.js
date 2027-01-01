@@ -30,6 +30,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".webmanifest": "application/manifest+json",
   ".json": "application/json; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
@@ -107,7 +108,21 @@ async function handleFunction(req, res, url, match) {
   setResponse(res, result);
 }
 
+// Only the browser assets listed here may be served from installed packages.
+const CLIENT_ASSETS = new Map([
+  ["/vendor/three.min.js", "three/build/three.min.js"],
+  ["/vendor/inter.woff2", "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"],
+  ["/vendor/css/all.min.css", "@fortawesome/fontawesome-free/css/all.min.css"],
+  ...["brands-400", "solid-900", "regular-400"].map(face => [
+    `/vendor/webfonts/fa-${face}.woff2`, `@fortawesome/fontawesome-free/webfonts/fa-${face}.woff2`
+  ])
+]);
+
 function staticFilePath(pathname) {
+  if (CLIENT_ASSETS.has(pathname)) {
+    const asset = path.resolve(__dirname, "../node_modules", CLIENT_ASSETS.get(pathname));
+    return fs.existsSync(asset) ? asset : null;
+  }
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch (_) { return null; }
   const clean = decoded === "/" ? "/index.html" : decoded;
