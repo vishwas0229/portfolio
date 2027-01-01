@@ -6,11 +6,11 @@
     "node": ">=22.9"
   },
   "dependencies": {
-    "mysql2": "3.24.4"
+    "mysql2": "3.27.0"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "node --env-file-if-exists=.env server/local-server.js",
-    "start:docker": "node server/local-server.js"
+    "check": "node --check _public/assets/js/app.js && node --check _public/admin/admin.js && node scripts/validate-site.mjs && npm test"
   }
 }

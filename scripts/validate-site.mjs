@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 for (const file of [
   "_public/index.html", "_public/admin/index.html", "_public/assets/js/app.js",
   "_public/assets/images/profile.jpg", "_public/robots.txt", "server/local-server.js",
-  "api/functions/health.js", "api/functions/github.js", "api/functions/leetcode.js"
+  "server/handlers/health.js", "server/handlers/github.js", "server/handlers/leetcode.js"
 ]) await access(file);
 
 const html = await readFile("_public/index.html", "utf8");

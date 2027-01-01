@@ -4,9 +4,12 @@ const path = require("node:path");
 const { URL } = require("node:url");
 
 const ROOT = path.resolve(__dirname, "../_public");
-const FUNCTIONS = path.resolve(__dirname, "../api/functions");
-const PORT = Number(process.env.PORT || 8888);
-const HOST = process.env.IN_CONTAINER === "1" ? "0.0.0.0" : "127.0.0.1";
+const HANDLERS = path.resolve(__dirname, "./handlers");
+const { config } = require("./handlers/_shared/config");
+const PORT = config.port;
+// Only the local Compose service needs a container network interface.
+// Its host port is explicitly bound to 127.0.0.1.
+const HOST = config.compose ? "0.0.0.0" : "127.0.0.1";
 const MAX_BODY = 64 * 1024;
 
 const ROUTES = {
@@ -29,6 +32,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".webmanifest": "application/manifest+json",
   ".json": "application/json; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -45,11 +49,11 @@ const MIME = {
 function route(pathname) {
   const prefix = pathname.startsWith("/api/") ? "/api/" : null;
   if (!prefix) return null;
-  let value = pathname.slice(prefix.length).replace(/^\/+|\/+$/g, "");
-  for (const [prefix, fn] of Object.entries(ROUTES)) {
-    if (value === prefix || value.startsWith(prefix + "/")) {
-      const rest = value.slice(prefix.length).replace(/^\/+/, "");
-      return { fn, rest };
+  const value = pathname.slice(prefix.length).replace(/^\/+|\/+$/g, "");
+  if (Object.hasOwn(ROUTES, value)) return { fn: ROUTES[value] };
+  for (const name of ["projects", "certificates", "admin/messages"]) {
+    if (value.startsWith(name + "/") && !value.slice(name.length + 1).includes("/")) {
+      return { fn: ROUTES[name] };
     }
   }
   return null;
@@ -60,10 +64,11 @@ async function readBody(req) {
     const chunks = [];
     let size = 0;
     req.on("data", chunk => {
+      if (size > MAX_BODY) return;
       size += chunk.length;
       if (size > MAX_BODY) {
         reject(Object.assign(new Error("Payload too large"), { statusCode: 413 }));
-        req.destroy();
+        chunks.length = 0;
         return;
       }
       chunks.push(chunk);
@@ -87,12 +92,13 @@ function setResponse(res, result) {
 }
 
 async function handleFunction(req, res, url, match) {
-  const mod = require(path.join(FUNCTIONS, match.fn + ".js"));
+  const mod = require(path.join(HANDLERS, match.fn + ".js"));
   const body = ["GET","HEAD"].includes(req.method || "GET") ? "" : await readBody(req);
 
   const event = {
     httpMethod: req.method || "GET",
     path: url.pathname,
+    clientIp: req.socket.remoteAddress,
     headers: Object.fromEntries(Object.entries(req.headers).map(([key, value]) => [key.toLowerCase(), Array.isArray(value) ? value.join(",") : String(value || "")])),
     queryStringParameters: Object.fromEntries(url.searchParams.entries()),
     body,
@@ -136,8 +142,7 @@ async function handleStatic(req, res, url) {
 
   const stream = fs.createReadStream(target);
   stream.on("error", () => {
-    res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-    res.end("Internal Server Error");
+    res.destroy();
   });
 
   res.writeHead(200, headers);
@@ -146,12 +151,22 @@ async function handleStatic(req, res, url) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
-    if (!["localhost", "127.0.0.1"].includes(url.hostname)) {
+    const host = (req.headers.host || "").toLowerCase();
+    const port = req.socket.localPort;
+    const allowed = ["localhost", "127.0.0.1"].some(name =>
+      host === name + ":" + port || (port === 80 && host === name));
+    const origin = req.headers.origin;
+    if (!allowed || (origin && origin !== new URL("http://" + host).origin)) {
       res.writeHead(403);
       res.end("Local requests only");
       return;
     }
+    if (!req.url.startsWith("/") || req.url.startsWith("//")) {
+      res.writeHead(400);
+      res.end("Invalid request path");
+      return;
+    }
+    const url = new URL(req.url, "http://" + host);
     if (url.pathname === "/admin") {
       res.writeHead(302, { location: "/admin/" });
       res.end();
@@ -164,6 +179,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname.startsWith("/api/")) {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "Unknown endpoint." }));
+      return;
+    }
     await handleStatic(req, res, url);
   } catch (error) {
     const statusCode = error?.statusCode || 500;
@@ -184,6 +204,9 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  console.log("Rahul Portfolio local server listening on http://" + HOST + ":" + PORT);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log("Rahul Portfolio running at http://localhost:" + PORT);
+  });
+}
+module.exports = server;

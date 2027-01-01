@@ -14,6 +14,12 @@ const JSON_COLUMNS = new Set(["tech_stack","metadata"]);
 let pool;
 
 function getDatabaseUrl() {
+  if (config.compose) {
+    const url = new URL("mysql://db:3306/portfolio");
+    url.username = encodeURIComponent(process.env.MYSQL_USER);
+    url.password = encodeURIComponent(process.env.MYSQL_PASSWORD);
+    return url;
+  }
   const raw = String(process.env.DATABASE_URL || "").trim();
   if (!raw) {
     const error = new Error("DATABASE_URL is not configured");
@@ -21,8 +27,8 @@ function getDatabaseUrl() {
     throw error;
   }
   const url = new URL(raw);
-  if (url.protocol !== "mysql:") {
-    const error = new Error("DATABASE_URL must use mysql://");
+  if (url.protocol !== "mysql:" || !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+    const error = new Error("DATABASE_URL must point to a local MySQL instance");
     error.code = "DB_CONFIG_INVALID";
     throw error;
   }
@@ -33,7 +39,8 @@ function getPool() {
   if (pool) return pool;
   const url = getDatabaseUrl();
   pool = mysql.createPool({
-    host: url.hostname,
+    host: url.hostname === "[::1]" ? "::1" : url.hostname,
+    dateStrings: ["DATE"],
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
@@ -136,15 +143,15 @@ function hydrateRows(rows) {
   });
 }
 
-function prepareRecord(table, row) {
+function prepareRecord(table, row, inserting = false) {
   assertTable(table);
   const allowed = new Set(TABLE_COLUMNS[table]);
   const out = {};
-  if (["projects","certificates","contact_messages"].includes(table) && !row.id) {
+  if (inserting && ["projects","certificates","contact_messages"].includes(table) && !row.id) {
     out.id = crypto.randomUUID();
   }
   for (const [key, value] of Object.entries(row || {})) {
-    if (!allowed.has(key)) continue;
+    if (!allowed.has(key) || (!inserting && key === "id")) continue;
     out[key] = JSON_COLUMNS.has(key)
       ? JSON.stringify(value == null ? (key === "metadata" ? {} : []) : value)
       : value;
@@ -165,7 +172,7 @@ async function list(table, query = "") {
 }
 
 async function insert(table, records) {
-  const rows = (Array.isArray(records) ? records : [records]).map(row => prepareRecord(table, row));
+  const rows = (Array.isArray(records) ? records : [records]).map(row => prepareRecord(table, row, true));
   if (!rows.length) return [];
 
   const columns = [...new Set(rows.flatMap(row => Object.keys(row)))];
@@ -187,6 +194,7 @@ async function insert(table, records) {
 
 async function update(table, query, patch) {
   const parsed = parseQuery(table, query);
+  if (!parsed.whereSql) throw new Error("Missing update filter");
   const prepared = prepareRecord(table, patch);
   const columns = Object.keys(prepared);
   if (!columns.length) throw new Error("No valid columns to update");
@@ -199,12 +207,12 @@ async function update(table, query, patch) {
   );
 
   if (!result.affectedRows) return [];
-  const selectQuery = query.replace(/(^\?|&)select=[^&]*/g, "").replace(/^&/, "?select=*");
-  return list(table, selectQuery.startsWith("?") ? selectQuery : "?" + selectQuery);
+  return list(table, query);
 }
 
 async function remove(table, query) {
   const parsed = parseQuery(table, query);
+  if (!parsed.whereSql) throw new Error("Missing delete filter");
   const [result] = await getPool().query(
     "DELETE FROM " + table + parsed.whereSql,
     parsed.values

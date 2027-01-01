@@ -3,10 +3,7 @@ const { config } = require("./config");
 const buckets = new Map();
 
 function getClientIp(event) {
-  const headers = event?.headers || {};
-  const forwarded = headers["x-forwarded-for"] || headers["X-Forwarded-For"] || "";
-  const candidate = String(forwarded).split(",")[0].trim();
-  return candidate || String(headers["client-ip"] || headers["Client-Ip"] || "unknown").trim() || "unknown";
+  return event?.clientIp || "local";
 }
 
 function checkRateLimit(key, limit = config.apiRateLimitMax, windowMs = config.apiRateLimitWindowMs) {

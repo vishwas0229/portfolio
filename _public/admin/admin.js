@@ -24,7 +24,10 @@ async function api(path,options={}){
       error.retryAfter=Number(response.headers.get("retry-after")||data?.retryAfter||0);
       throw error;
     }
-    if(!response.ok)throw new Error(data&&data.error?data.error:"Request failed ("+response.status+")");
+    if(!response.ok){
+      const message=Object.values(data?.fields||{})[0]||data?.error;
+      throw new Error(message||"Request failed ("+response.status+")");
+    }
     return data;
   }catch(error){
     if(error?.name==="AbortError"){
@@ -131,6 +134,7 @@ $("loginForm").addEventListener("submit",async e=>{
     });
     if(!d || !d.authenticated || !d.csrfToken) throw new Error("Admin authentication failed. Please try again.");
     csrfToken=d.csrfToken||"";
+    button.disabled=false;
     showApp(d.user);
     startSessionTimer(Date.now()+Number(d.expiresIn||0)*1000);
     $("loginPassword").value="";

@@ -104,7 +104,7 @@ The Node server serves only `_public/` and handles `/api/*` on the same origin. 
 From the repository root with Docker running, start the app and MySQL together.
 
 ```sh
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
 - [Portfolio](http://localhost:8888/)
@@ -113,22 +113,24 @@ docker compose up -d --build --wait
 
 The app port is published only on 127.0.0.1. MySQL stays on the Compose network. On first startup the database loads `docs/mysql.sql` and `docs/mysql-seed.sql`. The initial admin is `admin@localhost` with password `Admin@12345678`. Change it under Account. Existing volumes retain their credentials and data.
 
-Use `docker compose logs -f app` to view logs and `docker compose down` to stop the stack while keeping the database. To customize credentials before first startup, copy `.env.docker.example` to `.env` and replace the placeholders. Use URL-safe values for database passwords.
+Use `docker compose logs -f app` to view logs and `docker compose down` to stop the stack while keeping the database. To customize credentials before first startup, copy `.env.docker.example` to `.env` and replace the placeholders. The Node container mounts local source files read-only and installs locked dependencies in memory at startup. No application image is built.
 
 ### Node.js with an existing local MySQL server
 
 Use Node.js 22.9 or newer and MySQL 8. Start only one copy of the app on port 8888. In a MySQL client, run `SOURCE docs/mysql.sql;` and `SOURCE docs/mysql-seed.sql;` from the repository root for a fresh database. Give a local MySQL user access to the portfolio database.
 
-Copy `.env.example` to `.env`. Set `DATABASE_URL` to your local MySQL connection URL and `ADMIN_SESSION_SECRET` to a random string of at least 32 characters. Keep this file private.
+Copy `.env.example` to `.env`. Set `DATABASE_URL` to a loopback MySQL URL. Leave `ADMIN_SESSION_SECRET` empty for a fresh session key on every restart or use a private random string of at least 32 characters. Keep this file private.
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
 ### Checks
 
 ```sh
-npm test
-node scripts/validate-site.mjs
+npm run check
+npm audit --omit=dev
 ```
+
+The CI workflow runs the local tests and exercises sign-in, contact messages, projects, certificates and analytics on a disposable MySQL volume. It has read-only access to repository contents.

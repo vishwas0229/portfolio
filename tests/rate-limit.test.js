@@ -5,7 +5,7 @@ const {
   checkRateLimit,
   resetRateLimit,
   rateLimitHeaders
-} = require("../api/functions/_shared/rate-limit");
+} = require("../server/handlers/_shared/rate-limit");
 
 test("rate limit blocks after the configured number of attempts", () => {
   const key = "test-login-limit-" + Date.now();

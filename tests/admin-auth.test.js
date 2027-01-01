@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 
 process.env.NODE_ENV = "development";
 process.env.ADMIN_SESSION_SECRET = "unit-test-secret-that-is-long-enough-123456";
-process.env.CORS_ORIGIN = "http://localhost:8888";
+process.env.PORT = "8888";
 process.env.COOKIE_SECURE = "false";
 
 const {
@@ -12,10 +12,9 @@ const {
   createLoginCookies,
   getSession,
   requireSameOrigin,
-  requestIsHttps,
   SESSION_TTL_SECONDS
-} = require("../api/functions/_shared/auth");
-const { validateEmail, validateAdminEmail } = require("../api/functions/_shared/validation");
+} = require("../server/handlers/_shared/auth");
+const { validateEmail, validateAdminEmail } = require("../server/handlers/_shared/validation");
 
 test("public email validation remains strict", () => {
   assert.equal(validateEmail("admin@admin").ok, false);
@@ -66,13 +65,11 @@ test("admin session TTL is finite and configurable", () => {
   assert.equal(SESSION_TTL_SECONDS, 1800);
 });
 
-test("secure cookies follow proxied HTTPS requests", () => {
+test("local sessions ignore proxy headers", () => {
   const cookies = createLoginCookies("admin@example.com", 1, {
     headers: { "x-forwarded-proto": "https" }
   });
-  assert.match(cookies[0], /; Secure/);
-  assert.equal(requestIsHttps({ headers: { "x-forwarded-proto": "https" } }), true);
-  assert.equal(requestIsHttps({ headers: { "x-forwarded-proto": "http" } }), false);
+  assert.doesNotMatch(cookies[0], /; Secure/);
 });
 
 test("rejects remote origins even with proxy headers", () => {

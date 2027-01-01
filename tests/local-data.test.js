@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseQuery } = require("../api/functions/_shared/db");
+const { parseQuery } = require("../server/handlers/_shared/db");
 
 test("MySQL queries bind filters and preserve ordering and limits", () => {
   const query = parseQuery("projects", "?select=id,title&published=eq.true&display_order=gte.2&order=display_order.asc&limit=10");
@@ -17,7 +17,7 @@ test("MySQL queries reject unknown tables and fields", () => {
 });
 
 test("fresh MySQL seed supports the documented local login", () => {
-  const { verifyPassword } = require("../api/functions/_shared/auth");
+  const { verifyPassword } = require("../server/handlers/_shared/auth");
   const sql = require("node:fs").readFileSync("docs/mysql-seed.sql", "utf8");
   const hash = sql.match(/'admin@localhost','([^']+)'/)[1];
   assert.ok(verifyPassword("Admin@12345678", hash));

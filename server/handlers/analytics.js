@@ -52,7 +52,10 @@ exports.handler = async (event) => {
     });
 
     return json(202, { ok: true }, event, rateLimitHeaders(limited, LIMIT));
-  } catch (_) {
+  } catch (error) {
+    if (error.statusCode === 400 || error.statusCode === 413) {
+      return json(error.statusCode, { ok: false, error: error.message }, event);
+    }
     return json(503, { ok: false, error: "Analytics service is temporarily unavailable." }, event, rateLimitHeaders(limited, LIMIT));
   }
 };

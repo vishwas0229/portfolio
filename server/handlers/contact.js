@@ -65,6 +65,7 @@ exports.handler = async (event) => {
       data: { id: row.id }
     }, event, rateLimitHeaders(limited, LIMIT));
   } catch (error) {
+    if (error?.statusCode === 400) return json(400, { ok: false, error: "Invalid request payload." }, event);
     const status = error?.statusCode === 413 ? 413 : error?.code === "DB_NOT_CONFIGURED" ? 503 : 500;
     return json(status, {
       ok: false,

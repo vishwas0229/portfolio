@@ -61,6 +61,7 @@ async function fetchGraphQL(username) {
   }`;
   const res = await fetch('https://leetcode.com/graphql', {
     method: 'POST',
+    signal: AbortSignal.timeout(10000),
     headers: {
       'content-type': 'application/json',
       'accept': 'application/json',
@@ -90,7 +91,7 @@ async function fetchGraphQL(username) {
     totalActiveDays: u.currentCalendar?.totalActiveDays || 0,
     submissionCalendar: mergeCalendars(u.currentCalendar?.submissionCalendar, u.previousCalendar?.submissionCalendar),
     calendarYear: new Date().getUTCFullYear(),
-    totalQuestions: Number((payload.data.allQuestionsCount || []).reduce((n, x) => n + (Number(x.count) || 0), 0)) || null,
+    totalQuestions: Number((payload.data.allQuestionsCount || []).find(x => x.difficulty === "All")?.count) || null,
     totalEasy: Number((payload.data.allQuestionsCount || []).find(x => x.difficulty === 'Easy')?.count) || null,
     totalMedium: Number((payload.data.allQuestionsCount || []).find(x => x.difficulty === 'Medium')?.count) || null,
     totalHard: Number((payload.data.allQuestionsCount || []).find(x => x.difficulty === 'Hard')?.count) || null,

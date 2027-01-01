@@ -2,9 +2,8 @@ services:
   db:
     image: mysql:8.4.11
     container_name: rahul-portfolio-db
-    restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-portfolio}
+      MYSQL_DATABASE: portfolio
       MYSQL_USER: ${MYSQL_USER:-portfolio}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-portfolio_dev}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_change_me}
@@ -14,37 +13,43 @@ services:
       - ./docs/mysql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./docs/mysql-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$${MYSQL_USER}\" -p\"$${MYSQL_PASSWORD}\" --silent"]
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 15s
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: node:22-alpine
+    working_dir: /app
+    user: node
+    command: ["sh", "-c", "npm ci --ignore-scripts --no-audit --no-fund && exec node server/local-server.js --local-compose"]
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./_public:/app/_public:ro
+      - ./server:/app/server:ro
+    tmpfs:
+      - /app/node_modules:uid=1000,gid=1000,mode=0755
     container_name: rahul-portfolio-app
-    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 8888
-      PORTFOLIO_SITE_URL: ${PORTFOLIO_SITE_URL:-http://localhost:8888}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8888}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       GITHUB_USERNAME: vishwas0229
       LEETCODE_USERNAME: vishwas0229
-      DATABASE_URL: mysql://${MYSQL_USER:-portfolio}:${MYSQL_PASSWORD:-portfolio_dev}@db:3306/${MYSQL_DATABASE:-portfolio}
+      MYSQL_USER: ${MYSQL_USER:-portfolio}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-portfolio_dev}
       DB_POOL_MAX: "10"
       GITHUB_CACHE_TTL_SECONDS: "300"
       LEETCODE_CACHE_TTL_SECONDS: "300"
       API_CACHE_STALE_SECONDS: "3600"
       API_RATE_LIMIT_WINDOW_SECONDS: "60"
       API_RATE_LIMIT_MAX: "60"
-      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-docker-local-admin-session-secret-change-me-please-32chars}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
       ADMIN_SESSION_TTL_SECONDS: ${ADMIN_SESSION_TTL_SECONDS:-1800}
     ports:
       - "127.0.0.1:8888:8888"

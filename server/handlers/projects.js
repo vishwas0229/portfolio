@@ -104,7 +104,7 @@ exports.handler = async (event) => {
       const validation = validateProject(payload);
       if (!validation.ok) return json(422, { ok: false, error: "Invalid project data.", fields: validation.errors }, event);
 
-      const created = await insert("projects", validation.out);
+      const created = await insert("projects", { description: "", tech_stack: [], ...validation.out });
       return json(201, { ok: true, data: Array.isArray(created) ? created[0] : created }, event);
     }
 
@@ -116,22 +116,24 @@ exports.handler = async (event) => {
 
       const current = await list("projects", `?select=id,slug&slug=eq.${encodeURIComponent(id)}&limit=1`);
       if (!current?.[0]) return json(404, { ok: false, error: "Project not found." }, event);
+      if (!Object.keys(validation.out).length) return json(422, { ok: false, error: "No changes supplied." }, event);
       const changed = await update("projects", `?id=eq.${encodeURIComponent(current[0].id)}&select=*`, {
-        ...validation.out,
-        updated_at: new Date().toISOString()
+        ...validation.out
       });
+      if (!changed.length) return json(404, { ok: false, error: "Project not found." }, event);
       return json(200, { ok: true, data: Array.isArray(changed) ? changed[0] : changed }, event);
     }
 
     if (event.httpMethod === "DELETE") {
       if (!id) return json(400, { ok: false, error: "Project slug is required." }, event);
-      await remove("projects", `?slug=eq.${encodeURIComponent(id)}`);
+      const [deleted] = await remove("projects", `?slug=eq.${encodeURIComponent(id)}`);
+      if (!deleted.affectedRows) return json(404, { ok: false, error: "Project not found." }, event);
       return json(200, { ok: true }, event);
     }
 
     return json(405, { ok: false, error: "Method not allowed" }, event, { allow: "GET,POST,PATCH,DELETE,OPTIONS" });
   } catch (error) {
-    const status = error?.statusCode || (error?.code === "DB_NOT_CONFIGURED" ? 503 : 500);
+    const status = error?.statusCode || (error?.code === "ER_DUP_ENTRY" ? 409 : error?.code === "DB_NOT_CONFIGURED" ? 503 : 500);
     const conflict = status === 409;
     return json(status, {
       ok: false,

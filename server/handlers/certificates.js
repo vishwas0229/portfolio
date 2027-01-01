@@ -23,12 +23,13 @@ function validateCertificate(payload, partial = false) {
     const v = validateString(payload.issuer || "", { field: "issuer", min: 0, max: 160 });
     if (!v.ok) errors.issuer = v.error; else out.issuer = v.value;
   }
-  if (payload.issuedOn !== undefined && payload.issuedOn !== null && payload.issuedOn !== "") {
-    const value = String(payload.issuedOn).trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) errors.issuedOn = "issuedOn must use YYYY-MM-DD.";
-    else out.issued_on = value;
-  } else if (!partial && payload.issuedOn === null) {
-    out.issued_on = null;
+  if (payload.issuedOn !== undefined) {
+    const value = String(payload.issuedOn ?? "").trim();
+    if (!value) out.issued_on = null;
+    else if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) ||
+             new Date(value).toISOString().slice(0, 10) !== value) {
+      errors.issuedOn = "Enter a valid date in YYYY-MM-DD format.";
+    } else out.issued_on = value;
   }
   for (const [input, column] of [["credentialUrl","credential_url"],["imageUrl","image_url"]]) {
     if (payload[input] !== undefined) {
@@ -91,25 +92,27 @@ exports.handler = async (event) => {
       const payload = readJsonBody(event, 12 * 1024);
       const validation = validateCertificate(payload, true);
       if (!validation.ok) return json(422, { ok: false, error: "Invalid certificate data.", fields: validation.errors }, event);
+      if (!Object.keys(validation.out).length) return json(422, { ok: false, error: "No changes supplied." }, event);
       const changed = await update("certificates", `?id=eq.${encodeURIComponent(id)}&select=*`, {
-        ...validation.out,
-        updated_at: new Date().toISOString()
+        ...validation.out
       });
+      if (!changed.length) return json(404, { ok: false, error: "Certificate not found." }, event);
       return json(200, { ok: true, data: Array.isArray(changed) ? changed[0] : changed }, event);
     }
 
     if (event.httpMethod === "DELETE") {
       if (!id) return json(400, { ok: false, error: "Certificate id is required." }, event);
-      await remove("certificates", `?id=eq.${encodeURIComponent(id)}`);
+      const [deleted] = await remove("certificates", `?id=eq.${encodeURIComponent(id)}`);
+      if (!deleted.affectedRows) return json(404, { ok: false, error: "Certificate not found." }, event);
       return json(200, { ok: true }, event);
     }
 
     return json(405, { ok: false, error: "Method not allowed" }, event, { allow: "GET,POST,PATCH,DELETE,OPTIONS" });
   } catch (error) {
-    const status = error?.statusCode || (error?.code === "DB_NOT_CONFIGURED" ? 503 : 500);
+    const status = error?.statusCode || (error?.code === "ER_DUP_ENTRY" ? 409 : error?.code === "DB_NOT_CONFIGURED" ? 503 : 500);
     return json(status, {
       ok: false,
-      error: status === 401 ? "Authentication required." : status === 403 ? "Request is not authorized." : "Certificate request could not be completed."
+      error: status === 409 ? "A certificate with that title already exists." : status === 401 ? "Authentication required." : status === 403 ? "Request is not authorized." : "Certificate request could not be completed."
     }, event);
   }
 };

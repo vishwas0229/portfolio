@@ -67,7 +67,7 @@ exports.handler = async (event) => {
     }
 
     if (!currentPassword || !verifyPassword(currentPassword, admin.password_hash)) {
-      return json(401, { ok: false, error: "Current password is incorrect." }, event);
+      return json(422, { ok: false, error: "Current password is incorrect." }, event);
     }
 
     let newEmail = admin.email;
