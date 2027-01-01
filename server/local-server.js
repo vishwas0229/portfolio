@@ -16,6 +16,7 @@ const ROUTES = {
   leetcode: "leetcode",
   contact: "contact",
   analytics: "analytics",
+  profile: "profile",
   projects: "projects",
   certificates: "certificates",
   "admin/login": "admin-login",
@@ -58,14 +59,14 @@ function route(pathname) {
   return null;
 }
 
-async function readBody(req) {
+async function readBody(req, limit = MAX_BODY) {
   return await new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on("data", chunk => {
-      if (size > MAX_BODY) return;
+      if (size > limit) return;
       size += chunk.length;
-      if (size > MAX_BODY) {
+      if (size > limit) {
         reject(Object.assign(new Error("Payload too large"), { statusCode: 413 }));
         chunks.length = 0;
         return;
@@ -92,7 +93,7 @@ function setResponse(res, result) {
 
 async function handleFunction(req, res, url, match) {
   const mod = require(path.join(HANDLERS, match.fn + ".js"));
-  const body = ["GET","HEAD"].includes(req.method || "GET") ? "" : await readBody(req);
+  const body = ["GET","HEAD"].includes(req.method || "GET") ? "" : await readBody(req, match.fn === "profile" ? 384 * 1024 : MAX_BODY);
 
   const event = {
     httpMethod: req.method || "GET",
@@ -110,6 +111,7 @@ async function handleFunction(req, res, url, match) {
 
 // Only the browser assets listed here may be served from installed packages.
 const CLIENT_ASSETS = new Map([
+  ["/vendor/qrcode.js", "qrcode-generator/dist/qrcode.js"],
   ["/vendor/three.min.js", "three/build/three.min.js"],
   ["/vendor/inter.woff2", "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"],
   ["/vendor/css/all.min.css", "@fortawesome/fontawesome-free/css/all.min.css"],

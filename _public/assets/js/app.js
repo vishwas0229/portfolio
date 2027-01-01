@@ -22,6 +22,8 @@
   let returnFocus = null;
   let refreshTimer;
   let desk;
+  let profile;
+  let qrReady, collectionsReady;
   let loadingScene = false;
   const explored = new Set();
   function markExplored(section) {
@@ -60,15 +62,18 @@
     label.textContent = "Loading desk…";
     status.textContent = "";
     try {
+      await profileReady;
+      if (!profile.showDesk) return;
       if (!desk) {
         const [, scene] = await Promise.all([
           loadLibrary("/vendor/three.min.js", "THREE"),
-          import("./desk.mjs")
+          import("./desk.mjs?v=3")
         ]);
         if (activeModal) return;
         desk = scene.createDesk({
-          isMobileQuery, openModal, home,
-          completed: () => ["file", "pen", "feedback", "gamepad", "simple", "easy", "hard"].every(k => explored.has(k))
+          isMobileQuery, openModal, home, profile,
+          completed: () => ["file", "simple", ...(profile.showContact ? ["pen", "feedback"] : []),
+            ...(profile.showGame ? ["gamepad", "easy", "hard"] : [])].every(k => explored.has(k))
         });
       }
       if (activeModal) return;
@@ -101,6 +106,10 @@
     hud.setAttribute("inert", "");
     for (const el of document.querySelectorAll('[aria-controls="' + id + '"]')) {
       el.setAttribute("aria-expanded", "true");
+    }
+    if (id === "portfolioModal" || id === "simpleViewModal") {
+      qrReady ??= loadLibrary("/vendor/qrcode.js", "qrcode").catch(() => null);
+      Promise.all([profileReady, qrReady]).then(() => renderProfileCodes());
     }
     if (id === "portfolioModal") {
       markExplored("file");
@@ -159,7 +168,7 @@
     el.setAttribute("aria-controls", modal);
     el.onclick = () => openModal(modal);
   }
-  byId("projectsBtn").onclick = () => openModal("portfolioModal", 1);
+  byId("profileBtn").onclick = () => openModal("portfolioModal");
   for (const el of document.querySelectorAll(".close-btn-main, .feedback-close, #closeGameBtn, #closeGoodDayAction")) el.onclick = closeModal;
   document.addEventListener("click", e => { if (e.target === activeModal) closeModal(); });
   document.addEventListener("keydown", e => {
@@ -191,36 +200,53 @@
 
   // Keep the printable view in sync with the same project and certificate records as the desk.
   function renderResume() {
+    if (!profile) return;
     const hero = document.querySelector(".resume-hero").cloneNode(true);
-    hero.querySelector("img").loading = "eager";
-    const sections = [...document.querySelectorAll(".page .section-card")].map(card => {
-      const details = document.createElement("details");
-      const summary = document.createElement("summary");
-      const copy = card.cloneNode(true);
-      summary.textContent = copy.querySelector(".section-title").textContent.trim();
-      copy.querySelector(".section-title").remove();
-      copy.querySelectorAll("[role=status]").forEach(el => el.remove());
-      copy.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-      details.append(summary, ...copy.childNodes);
-      details.open = true;
-      return details;
-    });
-    simplePaper.replaceChildren(hero, ...sections);
+    const image = hero.querySelector("img");
+    if (image) image.loading = "eager";
+    const sections = [...document.querySelectorAll(".page .section-card:not([hidden])")]
+      .filter(card => !card.querySelector("#dynamicProjectGrid:empty, #dynamicCertificateList:empty"))
+      .map(card => {
+        const details = document.createElement("details");
+        if (card.closest("#projectsBookPage")) details.classList.add("resume-work");
+        if (card.classList.contains("signature")) details.classList.add("signature");
+        const summary = document.createElement("summary");
+        const copy = card.cloneNode(true);
+        summary.textContent = copy.querySelector(".section-title").textContent.trim();
+        copy.querySelector(".section-title").remove();
+        copy.querySelectorAll("[role=status]").forEach(el => el.remove());
+        copy.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        details.append(summary, ...copy.childNodes);
+        details.open = true;
+        return details;
+      });
+    // End the printed resume with the signed declaration, after the work samples.
+    simplePaper.replaceChildren(hero, ...sections.filter(el => !el.classList.contains("signature")),
+      ...sections.filter(el => el.classList.contains("signature")));
     simplePaper.scrollTop = 0;
   }
   const expand = open => simplePaper.querySelectorAll("details").forEach(section => section.open = open);
   byId("expandResume").onclick = () => expand(true);
   byId("collapseResume").onclick = () => expand(false);
-  byId("printResume").onclick = () => { expand(true); window.print(); };
+  byId("printResume").onclick = async () => {
+    await profileReady;
+    await Promise.all([qrReady, collectionsReady]);
+    renderProfileCodes();
+    expand(true);
+    await Promise.all([...simplePaper.querySelectorAll("img")].map(img => img.decode?.().catch(() => {})));
+    window.print();
+  };
   byId("githubRefreshBtn").onclick = () => { loadGitHubData(); loadSnake(); };
   byId("leetcodeRefreshBtn").onclick = () => loadLeetCodeData();
-  function loadSnake() {
+  async function loadSnake() {
+    await profileReady;
+    if (activeModal?.id !== "snakeModal") return;
     const img = byId("snakeLiveImage");
     const fallback = byId("snakeFallback");
     fallback.hidden = true;
     img.onerror = () => { img.hidden = true; fallback.hidden = false; };
     img.hidden = false;
-    img.src = "https://raw.githubusercontent.com/vishwas0229/vishwas0229/output/github-contribution-grid-snake-dark.svg";
+    img.src = `https://raw.githubusercontent.com/${profile.github}/${profile.github}/output/github-contribution-grid-snake-dark.svg`;
   }
 
   feedbackForm.onsubmit = submitFeedback;
@@ -358,7 +384,9 @@
     const list = Array.isArray(rows) ? rows : [];
 
     if (!list.length) {
-      if (status) status.textContent = "Showing local projects.";
+      grid.replaceChildren();
+      showcase?.replaceChildren();
+      if (status) status.textContent = "No published projects yet.";
       return;
     }
 
@@ -435,7 +463,8 @@
     if (!list) return;
     const items = Array.isArray(rows) ? rows : [];
     if (!items.length) {
-      if (status) status.textContent = "Showing local certificates.";
+      list.replaceChildren();
+      if (status) status.textContent = "No published certificates yet.";
       return;
     }
 
@@ -542,7 +571,8 @@
     if (status) status.textContent = "Fetching live GitHub data…";
     if (refresh) refresh.disabled = true;
     try {
-      const payload = await fetchJsonSafely("/api/github", { cache: "no-store" });
+      await profileReady;
+      const payload = await fetchJsonSafely("/api/github?username=" + encodeURIComponent(profile.github), { cache: "no-store" });
       if (!payload.ok || !payload.data) throw new Error("No data");
       const d = payload.data;
       setGitHubText("ghRepos", d.publicRepos);
@@ -665,7 +695,8 @@
     if (status) status.textContent = "Fetching live data…";
     if (refresh) refresh.disabled = true;
     try {
-      const payload = await fetchJsonSafely("/api/leetcode", { cache: "no-store" });
+      await profileReady;
+      const payload = await fetchJsonSafely("/api/leetcode?username=" + encodeURIComponent(profile.leetcode), { cache: "no-store" });
       if (!payload.ok || !payload.data) throw new Error("No data");
       const d = payload.data;
       setLeetCodeText("leetcodeUsername", d.username || "LeetCode");
@@ -861,7 +892,21 @@
     render();
   }
 
-  loadCollection("projects", renderDynamicProjects);
-  loadCollection("certificates", renderDynamicCertificates);
+  async function loadProfile() {
+    try {
+      const response = await fetchJsonSafely("/api/profile", { cache: "no-store" });
+      if (!response.ok || !response.data?.name) throw new Error("Unavailable profile");
+      profile = response.data;
+    } catch {
+      profile = await fetchJsonSafely("/assets/profile.json");
+    }
+    renderPublicProfile(profile);
+    if (activeModal?.id === "simpleViewModal") renderResume();
+    collectionsReady = Promise.all([
+      profile.showProjects && loadCollection("projects", renderDynamicProjects),
+      profile.showCertificates && loadCollection("certificates", renderDynamicCertificates)
+    ]);
+  }
+  const profileReady = loadProfile();
   trackEvent("visit", { section: "portfolio" });
 })();

@@ -131,7 +131,7 @@ npm run db:setup
 npm start
 ```
 
-The setup command creates the schema and initial records in a new or empty database. It skips an existing installation and stops if the schema is incomplete. Data stored in a separate MySQL instance stays there until you transfer it.
+The setup command creates the schema and initial records in a new or empty database. For an existing installation, it adds the profile table if missing and keeps all existing records. It stops if any of the original five tables are missing. Data stored in a separate MySQL instance stays there until you transfer it.
 
 - [Portfolio](http://localhost:8888/)
 - [Admin panel](http://localhost:8888/admin/)
@@ -141,9 +141,19 @@ On a fresh installation, sign in with `admin@localhost` and `Admin@12345678`. Ch
 
 ### Using the portfolio
 
-Open the resume, projects, contact form, profile stats or game from the home screen. These sections work without WebGL. Use **Print / Save PDF** in the resume to open the system print dialog.
+Open **Profile** on the home screen or the 3D desk to see your resume and work side by side. On smaller screens, switch between **Resume** and **Work**. Scan or tap the social QR codes to open the profiles. The browser creates them locally with the installed QR library.
+
+Open the resume, contact form, profile stats or game from the home screen. These sections work without WebGL. Use **Print / Save PDF** in the resume to open the system print dialog.
 
 **Explore 3D desk** loads the scene on demand. On a phone, swipe or use the arrows to move between objects. Tap the label to open a section. On a desktop, drag to look around and scroll to zoom. **Back to desk** exits globe view. **Home** stops rendering and returns to the quick links.
+
+### Editing your profile
+
+After updating an existing checkout, stop the local server and run `npm ci --prefer-offline`, `npm run db:setup` and `npm start`. Keep the existing `.env`.
+
+Sign in at [Admin](http://localhost:8888/admin/) and select **Profile**. Edit the home page, photo, resume, skills, education, custom sections, contact details, social links and visibility settings. Choose **Save profile**, then open **View portfolio** or refresh the site. **Projects** and **Certificates** have separate controls for editing, publishing and ordering entries.
+
+The first save copies the defaults, including the GitHub and LeetCode usernames from `.env`, into MySQL. Later edits use the saved usernames. Profile content, including the contact email behind its optional display label, is public to the local site. Visibility settings control which panels appear. Keep private information out of these fields.
 
 ### Later runs
 
@@ -159,4 +169,4 @@ npm run test:layout
 
 The layout suite uses installed Google Chrome or the executable specified by `CHROME_PATH`. It starts a separate loopback server and uses test responses for the API, so it can run without a database. It checks phone, landscape, tablet and desktop sizes, admin navigation, keyboard focus, and the WebGL fallback. Set `CHECK_WEBGL=1` to exercise the rendered desk, all four objects and orientation changes as well.
 
-CI tests the app against the runner's own MySQL service, including login, projects, certificates, contact messages and analytics.
+CI tests the app against the runner's own MySQL service, including login, profile updates, projects, certificates, contact messages and analytics.

@@ -234,4 +234,25 @@ async function remove(table, query) {
   return [{ affectedRows: result.affectedRows }];
 }
 
-module.exports = { config, ping, list, insert, update, remove, getDatabaseUrl, connectionOptions, parseQuery };
+async function readProfile() {
+  const [rows] = await getPool().query("SELECT content, revision FROM portfolio_profile WHERE id = 1");
+  const row = rows[0];
+  if (typeof row?.content === "string") row.content = JSON.parse(row.content);
+  return row;
+}
+
+// An outdated editor must never overwrite a newer revision.
+async function publishProfile(content, revision) {
+  const encoded = JSON.stringify(content);
+  if (!revision) {
+    await getPool().execute("INSERT INTO portfolio_profile (id, content) VALUES (1, ?)", [encoded]);
+    return true;
+  }
+  const [result] = await getPool().execute(
+    "UPDATE portfolio_profile SET content = ?, revision = revision + 1 WHERE id = 1 AND revision = ?",
+    [encoded, revision]
+  );
+  return result.affectedRows === 1;
+}
+
+module.exports = { readProfile, publishProfile, config, ping, list, insert, update, remove, getDatabaseUrl, connectionOptions, parseQuery };

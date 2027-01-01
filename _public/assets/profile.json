@@ -1,0 +1,87 @@
+{
+  "name": "Rahul",
+  "role": "App developer",
+  "location": "Delhi, India",
+  "intro": "I build mobile apps and interactive web experiences. Step into my 3D workspace or jump straight to my work.",
+  "photo": "/assets/images/profile.jpg",
+  "cover": "/assets/images/desk.webp",
+  "summary": "Computer Science student passionate about software development, Data Structures & Algorithms, Cyber Security, Artificial Intelligence, and application development. I enjoy learning by building practical projects and exploring modern technologies.",
+  "degree": "BCA 2025–Present",
+  "headline": "Aspiring App Developer",
+  "phone": "+91 987****331",
+  "email": "852006rahul@gmail.com",
+  "emailLabel": "85*********ul@gmail.com",
+  "github": "vishwas0229",
+  "linkedin": "https://linkedin.com/in/vishwas29/",
+  "instagram": "https://www.instagram.com/__vishwas29/",
+  "x": "https://x.com/vishwas_29",
+  "leetcode": "vishwas0229",
+  "about": "Computer Science student focused on software development, DSA, Cyber Security, AI/ML, and application development. My GitHub work includes DSA practice in C, a PHP/MySQL e-commerce application, and an employee self-service portal. I learn by building practical projects and continuously improving my development skills.",
+  "objective": "To build a career as an App Developer by creating practical, user-focused mobile applications, strengthening programming and problem-solving skills, and continuously learning modern application development technologies, especially React Native.",
+  "skills": [
+    {
+      "name": "C / C++",
+      "level": "Core",
+      "percent": 78
+    },
+    {
+      "name": "Python",
+      "level": "Core",
+      "percent": 72
+    },
+    {
+      "name": "React Native / App Development",
+      "level": "Focus",
+      "percent": 68
+    },
+    {
+      "name": "HTML, CSS, JavaScript",
+      "level": "Web",
+      "percent": 70
+    },
+    {
+      "name": "PHP / MySQL",
+      "level": "Backend",
+      "percent": 65
+    },
+    {
+      "name": "Three.js / GSAP",
+      "level": "Interactive",
+      "percent": 60
+    }
+  ],
+  "tools": "Bootstrap, Git, GitHub, Linux",
+  "education": [
+    {
+      "title": "Bachelor of Computer Applications (BCA)",
+      "period": "2025 – Present",
+      "description": "Guru Gobind Singh Indraprastha University (GGSIPU), Delhi\nInstitute: Sirifort Institute of Management Studies (SIMS)"
+    },
+    {
+      "title": "Senior School Certificate (Class 12)",
+      "period": "2024",
+      "description": "CBSE – Govt Boys Sr Secondary School, Aya Nagar, New Delhi"
+    },
+    {
+      "title": "Secondary School Certificate (Class 10)",
+      "period": "2022",
+      "description": "CBSE – Govt Boys Sr Secondary School, Aya Nagar, New Delhi"
+    }
+  ],
+  "preference": "App Development, Mobile Application Development, React Native, and Software Development.",
+  "interests": "App Development\nData Structures & Algorithms\nCyber Security\nArtificial Intelligence & Machine Learning\nSoftware Development\nOpen Source & DSA Problem Solving",
+  "declaration": "I confirm that the information presented in this portfolio is based on my profile, projects, education, and certifications.",
+  "highlights": "Designed to present my App Development journey through an interactive 3D experience instead of a static resume.\nCombines resume information, GitHub projects, skills, education, and certifications in one navigable interface.\nKeeps a Simple View for quick review while retaining the original interactive desk experience.\nBuilt to evolve as new projects, certifications, and professional links are added.",
+  "extra": [],
+  "finalTitle": "Thanks for Exploring",
+  "finalNote": "This project is still evolving, and I'm continuously improving it as I learn and experiment. Have a great day.",
+  "contactIntro": "Share your thoughts, suggestions, or anything I can improve.",
+  "greeting": "Hi! Share what you liked, what felt confusing, or what I should improve next.",
+  "showDesk": true,
+  "showGame": true,
+  "showContact": true,
+  "showGitHub": true,
+  "showLeetCode": true,
+  "showProjects": true,
+  "showCertificates": true
+}

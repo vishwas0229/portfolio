@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#09111f">
   <title>Rahul Portfolio — Admin Console</title>
-  <link rel="stylesheet" href="./admin.css?v=2">
+  <link rel="stylesheet" href="./admin.css?v=3">
 </head>
 <body>
   <div class="admin-bg" aria-hidden="true">
@@ -97,6 +97,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>
             <span>Messages</span><b id="navMessagesCount">—</b>
           </button>
+          <button data-tab="profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Profile</span>
+          </button>
           <button data-tab="projects">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 19 6-6 4 4 6-8"/><path d="M4 5h16v14H4Z"/></svg>
             <span>Projects</span><b id="navProjectsCount">—</b>
@@ -173,6 +177,22 @@
               <button id="refreshMessages" class="secondary-btn" type="button"><span>↻</span> Refresh</button>
             </div>
             <div id="messagesList" class="stack"><div class="loading-card"><div class="spinner"></div><span>Loading messages…</span></div></div>
+          </section>
+
+          <section id="profileTab" class="tab-panel" hidden>
+            <form id="profileForm" autocomplete="off">
+              <div class="section-head">
+                <div><h2>Profile editor</h2><p class="muted">Changes appear on your local site after saving. Only enter public information.</p></div>
+                <a class="preview-link" href="/" target="_blank" rel="noopener">View portfolio ↗︎</a>
+              </div>
+              <nav id="profileSections" aria-label="Profile sections"></nav>
+              <fieldset id="profileFields" disabled></fieldset>
+              <div class="editor-footer">
+                <span id="profileStatus" role="status"></span>
+                <button type="button" id="profileReload" class="ghost">Reload</button>
+                <button type="submit" id="profileSave" class="primary compact" disabled>Save profile</button>
+              </div>
+            </form>
           </section>
 
           <section id="projectsTab" class="tab-panel" hidden>
@@ -279,6 +299,7 @@
       <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
     </section>
   </main>
-  <script src="./admin.js?v=3" defer></script>
+  <script src="./admin.js?v=4" defer></script>
+  <script src="./profile-editor.js" defer></script>
 </body>
 </html>

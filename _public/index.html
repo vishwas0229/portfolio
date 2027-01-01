@@ -15,7 +15,7 @@
   <link rel="manifest" href="./site.webmanifest" />
   <link rel="preload" href="/vendor/inter.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/vendor/css/all.min.css" />
-  <link rel="stylesheet" href="./assets/css/main.css?v=2" />
+  <link rel="stylesheet" href="./assets/css/main.css?v=3" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Rahul | Developer Portfolio" />
   <meta property="og:description" content="Rahul is a Computer Science student and aspiring software developer passionate about building web and mobile applications. Explore his projects, technical skills, programming experience, and journey in software development, app development, and data analytics.">
@@ -79,7 +79,7 @@
           <nav aria-label="Social links and contact">
           <div class="hud-social-links" aria-label="Social links">
             <a class="hud-social-icon" href="https://github.com/vishwas0229" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a class="hud-social-icon" href="https://www.instagram.com/vishwas_._29/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a class="hud-social-icon" href="https://www.instagram.com/__vishwas29/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
             <a class="hud-social-icon" href="https://linkedin.com/in/vishwas29/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
             <a class="hud-social-icon" href="https://x.com/vishwas_29" target="_blank" rel="noopener" aria-label="X" title="X"><i class="fa-brands fa-x-twitter"></i></a>
           </div>
@@ -102,9 +102,9 @@
           <p id="sceneStatus" role="status"></p>
         </section>
         <nav class="dock" aria-label="Quick access">
-          <button id="projectsBtn" aria-controls="portfolioModal">
-            <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-            <span>Projects<small>Work &amp; certificates</small></span>
+          <button id="profileBtn" aria-controls="portfolioModal">
+            <i class="fa-regular fa-address-card" aria-hidden="true"></i>
+            <span>Profile<small>Resume &amp; work</small></span>
           </button>
           <button id="gitBtn" aria-controls="snakeModal">
             <i class="fa-brands fa-github" aria-hidden="true"></i>
@@ -129,7 +129,7 @@
         <div class="hud-ui-controls">
           <div class="hud-social-links" aria-label="Social links">
             <a class="hud-social-icon" href="https://github.com/vishwas0229" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a class="hud-social-icon" href="https://www.instagram.com/vishwas_._29/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a class="hud-social-icon" href="https://www.instagram.com/__vishwas29/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
             <a class="hud-social-icon" href="https://linkedin.com/in/vishwas29/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
             <a class="hud-social-icon" href="https://x.com/vishwas_29" target="_blank" rel="noopener" aria-label="X" title="X"><i class="fa-brands fa-x-twitter"></i></a>
           </div>
@@ -152,8 +152,8 @@
     </div>
 
     <div class="click-layer">
-      <button class="click-target file-target" id="fileTarget" type="button" aria-label="Open portfolio file" aria-controls="portfolioModal">
-        <span class="target-label">Open file</span>
+      <button class="click-target file-target" id="fileTarget" type="button" aria-label="Open profile" aria-controls="portfolioModal">
+        <span class="target-label">Open profile</span>
       </button>
 
       <button class="click-target controller-target" id="controllerTarget" type="button" aria-label="Open retro handheld Tic-Tac-Toe game" aria-controls="gameModal">
@@ -237,10 +237,10 @@
       <div class="portfolio-panel" role="dialog" aria-modal="true" aria-labelledby="portfolioModalTitle">
         <div class="modal-top">
           <div class="modal-title">
-            <strong id="portfolioModalTitle">Portfolio File</strong>
+            <strong id="portfolioModalTitle">Profile</strong>
 
           </div>
-          <button class="close-btn-main" id="closePortfolioBtn" type="button" aria-label="Close portfolio">&times;</button>
+          <button class="close-btn-main" id="closePortfolioBtn" type="button" aria-label="Close profile">&times;</button>
         </div>
 
         <div class="book-area">
@@ -250,120 +250,16 @@
                 <div class="page-inner">
                   <div class="page-label">01 / Resume</div>
 
-                  <div class="resume-hero">
-                    <div class="resume-profile-photo"><img loading="lazy" src="./assets/images/profile.jpg" width="92" height="92" alt="Rahul profile photo"></div>
-                    <h2>Rahul</h2>
-                    <p>Computer Science student passionate about software development, Data Structures &amp; Algorithms, Cyber Security, Artificial Intelligence, and application development. I enjoy learning by building practical projects and exploring modern technologies.</p>
-                    <div class="resume-pills">
-                      <span class="resume-pill">BCA 2025&ndash;Present</span>
-                      <span class="resume-pill">Delhi, India</span>
-                      <span class="resume-pill">Aspiring App Developer</span>
-                    </div>
-                  </div>
-
-                  <section class="section-card portfolio-contact-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-address-card"></i></span> Contacts</div>
-                    <div class="contact-private-content">
-                      <div class="info-grid">
-                        <div class="info-tile"><strong>Mobile</strong><span>+91 987****331</span></div>
-                        <div class="info-tile"><strong>Email</strong><span><a href="mailto:852006rahul@gmail.com">85*********ul@gmail.com</a></span></div>
-                        <div class="info-tile"><strong>Location</strong><span>Delhi, India</span></div>
-                        <div class="info-tile"><strong>GitHub</strong><span><a href="https://github.com/vishwas0229" target="_blank" rel="noopener">github.com/vishwas0229</a></span></div>
-                        <div class="info-tile"><strong>LinkedIn</strong><span><a href="https://linkedin.com/in/vishwas29/" target="_blank" rel="noopener">linkedin.com/in/vishwas29</a></span></div>
-                        <div class="info-tile"><strong>Instagram</strong><span><a href="https://www.instagram.com/vishwas_._29/" target="_blank" rel="noopener">instagram.com/vishwas_._29</a></span></div>
-                        <div class="info-tile"><strong>X</strong><span><a href="https://x.com/vishwas_29" target="_blank" rel="noopener">x.com/vishwas_29</a></span></div>
-                      </div>
-                    </div>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-user"></i></span> About Me</div>
-                    <p>Computer Science student focused on software development, DSA, Cyber Security, AI/ML, and application development. My GitHub work includes DSA practice in C, a PHP/MySQL e-commerce application, and an employee self-service portal. I learn by building practical projects and continuously improving my development skills.</p>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-bullseye"></i></span> Career Objective</div>
-                    <p>To build a career as an App Developer by creating practical, user-focused mobile applications, strengthening programming and problem-solving skills, and continuously learning modern application development technologies, especially React Native.</p>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-wrench"></i></span> Skills</div>
-                    <div class="book-skills bar-skills">
-                      <div class="skill-bar-row" aria-label="C and C++">
-                        <div class="skill-bar-head"><span class="skill-name">C / C++</span><span class="skill-level">Core</span></div>
-                        <div class="skill-bar"><span style="--level: 78%;"></span></div>
-                      </div>
-                      <div class="skill-bar-row" aria-label="Python">
-                        <div class="skill-bar-head"><span class="skill-name">Python</span><span class="skill-level">Core</span></div>
-                        <div class="skill-bar"><span style="--level: 72%;"></span></div>
-                      </div>
-                      <div class="skill-bar-row" aria-label="React Native App Development">
-                        <div class="skill-bar-head"><span class="skill-name">React Native / App Development</span><span class="skill-level">Focus</span></div>
-                        <div class="skill-bar"><span style="--level: 68%;"></span></div>
-                      </div>
-                      <div class="skill-bar-row" aria-label="Web Development">
-                        <div class="skill-bar-head"><span class="skill-name">HTML, CSS, JavaScript</span><span class="skill-level">Web</span></div>
-                        <div class="skill-bar"><span style="--level: 70%;"></span></div>
-                      </div>
-                      <div class="skill-bar-row" aria-label="Backend and Database">
-                        <div class="skill-bar-head"><span class="skill-name">PHP / MySQL</span><span class="skill-level">Backend</span></div>
-                        <div class="skill-bar"><span style="--level: 65%;"></span></div>
-                      </div>
-                      <div class="skill-bar-row" aria-label="Three.js and GSAP">
-                        <div class="skill-bar-head"><span class="skill-name">Three.js / GSAP</span><span class="skill-level">Interactive</span></div>
-                        <div class="skill-bar"><span style="--level: 60%;"></span></div>
-                      </div>
-                    </div>
-                    <div class="project-meta" style="margin-top:12px;"><span>Bootstrap</span><span>Git</span><span>GitHub</span><span>Linux</span></div>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-graduation-cap"></i></span> Education</div>
-                    <div class="timeline-item">
-                      <h4>Bachelor of Computer Applications (BCA) <span class="mini-tag">2025 &ndash; Present</span></h4>
-                      <p>Guru Gobind Singh Indraprastha University (GGSIPU), Delhi<br><strong>Institute:</strong> Sirifort Institute of Management Studies (SIMS)</p>
-                    </div>
-                    <div class="timeline-item">
-                      <h4>Senior School Certificate (Class 12) <span class="mini-tag">2024</span></h4>
-                      <p>CBSE &ndash; Govt Boys Sr Secondary School, Aya Nagar, New Delhi</p>
-                    </div>
-                    <div class="timeline-item">
-                      <h4>Secondary School Certificate (Class 10) <span class="mini-tag">2022</span></h4>
-                      <p>CBSE &ndash; Govt Boys Sr Secondary School, Aya Nagar, New Delhi</p>
-                    </div>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-briefcase"></i></span> Job Preference</div>
-                    <p>App Development, Mobile Application Development, React Native, and Software Development.</p>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-heart"></i></span> Interests</div>
-                    <ul class="compact-list">
-                      <li>App Development</li>
-                      <li>Data Structures &amp; Algorithms</li>
-                      <li>Cyber Security</li>
-                      <li>Artificial Intelligence &amp; Machine Learning</li>
-                      <li>Software Development</li>
-                      <li>Open Source &amp; DSA Problem Solving</li>
-                    </ul>
-                  </section>
-
-                  <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-file-signature"></i></span> Declaration</div>
-                    <p>I confirm that the information presented in this portfolio is based on my profile, projects, education, and certifications.</p>
-                    <p><strong>Rahul</strong></p>
-                  </section>
+                  <div id="profileContent"></div>
                 </div>
               </article>
 
               <article class="page" id="projectsBookPage">
                 <div class="page-inner">
-                  <div class="page-label">02 / Projects</div>
+                  <div class="page-label">02 / Work &amp; certificates</div>
 
                   <section class="section-card">
-                    <div class="section-title"><span class="icon"><i class="fa-solid fa-code-branch"></i></span> GitHub Projects</div>
+                    <div class="section-title"><span class="icon"><i class="fa-solid fa-code-branch"></i></span> Selected work</div>
                     <p id="projectsApiStatus" role="status" aria-live="polite">Loading project data…</p>
                     <div class="project-grid" id="dynamicProjectGrid">
                       <div class="project-card">
@@ -414,14 +310,9 @@
                     </ul>
                   </section>
 
-                  <section class="section-card">
+                  <section class="section-card" id="profileHighlights">
                     <div class="section-title"><span class="icon"><i class="fa-solid fa-star"></i></span> Why this 3D Portfolio?</div>
-                    <ul>
-                      <li>Designed to present Rahul’s App Development journey through an interactive 3D experience instead of a static resume.</li>
-                      <li>Combines resume information, GitHub projects, skills, education, and certifications in one navigable interface.</li>
-                      <li>Keeps a Simple View for quick review while retaining the original interactive desk experience.</li>
-                      <li>Built to evolve as new projects, certifications, and professional links are added.</li>
-                    </ul>
+                    <ul></ul>
                   </section>
                 </div>
               </article>
@@ -432,7 +323,7 @@
             <button class="nav-btn" id="prevPageBtn" type="button" aria-label="Previous page">&#8249;</button>
             <div class="page-dots" id="pageDots" aria-label="Page indicators">
               <button class="page-dot active" data-page="0" type="button">Resume</button>
-              <button class="page-dot" data-page="1" type="button">Projects</button>
+              <button class="page-dot" data-page="1" type="button">Work</button>
             </div>
             <button class="nav-btn" id="nextPageBtn" type="button" aria-label="Next page">&#8250;</button>
           </div>
@@ -463,7 +354,7 @@
           <div class="modal-title"><strong id="githubModalTitle">GitHub</strong><span>Live GitHub progress, contributions, and projects</span></div>
           <div class="dashboard-header-actions">
             <button class="mini-action" id="githubRefreshBtn" type="button">Refresh</button>
-            <a class="mini-action" href="https://github.com/vishwas0229" target="_blank" rel="noopener">Open GitHub</a>
+            <a class="mini-action" id="githubExternal" href="https://github.com/vishwas0229" target="_blank" rel="noopener">Open GitHub</a>
             <button class="close-btn-main" id="closeSnakeBtn" type="button" aria-label="Close GitHub">&times;</button>
           </div>
         </div>
@@ -528,7 +419,7 @@
           <div class="modal-title"><strong id="leetcodeModalTitle">LeetCode</strong><span>Live profile progress and submission activity</span></div>
           <div class="dashboard-header-actions">
             <button class="mini-action" id="leetcodeRefreshBtn" type="button">Refresh</button>
-            <a class="mini-action" href="https://leetcode.com/u/vishwas0229/" target="_blank" rel="noopener">Open LeetCode</a>
+            <a class="mini-action" id="leetcodeExternal" href="https://leetcode.com/u/vishwas0229/" target="_blank" rel="noopener">Open LeetCode</a>
             <button class="close-btn-main" id="closeLeetCodeBtn" type="button" aria-label="Close LeetCode">&times;</button>
           </div>
         </div>
@@ -596,6 +487,7 @@
     </div>
 
   </div>
-  <script defer src="./assets/js/app.js?v=2"></script>
+  <script defer src="./assets/js/profile.js"></script>
+  <script defer src="./assets/js/app.js?v=3"></script>
 </body>
 </html>

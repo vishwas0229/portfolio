@@ -40,10 +40,11 @@ async function api(path,options={}){
     clearTimeout(timeoutId);
   }
 }
-function showLogin(message=""){closeMobileNav();clearSessionTimer();$("appView").hidden=true;$("loginView").hidden=false;csrfToken="";if(message){$("loginStatus").textContent=message;$("loginStatus").className="status status-info"}}
+function showLogin(message=""){window.profileEditor?.reset();closeMobileNav();clearSessionTimer();$("appView").hidden=true;$("loginView").hidden=false;csrfToken="";if(message){$("loginStatus").textContent=message;$("loginStatus").className="status status-info"}}
 function showApp(user){
   $("loginView").hidden=true;
   $("appView").hidden=false;
+  if(!$("profileTab").hidden)window.profileEditor?.load();
   const email=(user&&user.email)||"Admin";
   $("currentUser").textContent=email;
   $("sidebarUser").textContent=email;
@@ -155,6 +156,7 @@ $("logoutBtn").addEventListener("click",async()=>{try{await api("/api/admin/logo
 
 const TAB_META={
   messages:["Messages","Review and manage incoming messages."],
+  profile:["Profile","Manage your public information and resume."],
   projects:["Projects","Create, edit and publish portfolio projects."],
   certificates:["Certificates","Manage your published and draft credentials."],
   analytics:["Analytics","Understand portfolio activity and engagement."],
@@ -168,8 +170,11 @@ document.querySelectorAll(".tabs button").forEach(btn=>btn.addEventListener("cli
   $("pageTitle").textContent=meta[0];
   $("headingSummary").textContent=meta[1];
   const dashboard=$("appView");
+  dashboard.classList.toggle("editing-profile",btn.dataset.tab==="profile");
+  dashboard.querySelector(".dashboard-main").scrollTop=0;
   if(dashboard.classList.contains("nav-open"))closeMobileNav();
   try{
+    if(btn.dataset.tab==="profile")await window.profileEditor.load();
     if(btn.dataset.tab==="messages")await loadMessages();
     if(btn.dataset.tab==="projects")await loadProjects();
     if(btn.dataset.tab==="certificates")await loadCertificates();

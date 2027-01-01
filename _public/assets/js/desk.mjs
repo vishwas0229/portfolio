@@ -1,5 +1,5 @@
 // Loaded only when the visitor chooses the interactive workspace.
-export function createDesk({ isMobileQuery, openModal, home, completed }) {
+export function createDesk({ isMobileQuery, openModal, home, profile, completed }) {
   const byId = id => document.getElementById(id);
   const appRoot = byId("app");
   const canvas = document.querySelector("canvas.webgl");
@@ -888,12 +888,12 @@ export function createDesk({ isMobileQuery, openModal, home, completed }) {
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "950 70px Inter, Arial";
-      ctx.fillText("RAHUL", 160, 570);
+      ctx.fillText(profile.name.toUpperCase(), 160, 570, 690);
 
       ctx.fillStyle = "#8ba7c2";
       ctx.font = "800 42px Inter, Arial";
       ctx.letterSpacing = "8px";
-      ctx.fillText("PORTFOLIO", 160, 730);
+      ctx.fillText("PROFILE", 160, 730);
 
       ctx.strokeStyle = "#48d6ff";
       ctx.lineWidth = 7;
@@ -2422,9 +2422,11 @@ export function createDesk({ isMobileQuery, openModal, home, completed }) {
     ["file", fileGroup, -0.03, tableSurfaceY + 0.24, -0.01, "portfolioModal"],
     ["pen", pen, 0.86, tableSurfaceY + 0.14, 0.49, "feedbackModal"],
     ["controller", controllerGroup, 1.66, controllerRestY + 0.14, 0.76, "gameModal"]
-  ].map(([name, model, x, y, z, modal]) => ({
+  ].map(([name, model, x, y, z, modal], shotIndex) => ({
+    shotIndex,
     button: byId(name + "Target"), model, point: new THREE.Vector3(x, y, z), modal
-  }));
+  })).filter(target => (target.modal !== "gameModal" || profile.showGame) &&
+    (target.modal !== "feedbackModal" || profile.showContact));
   const previous = byId("mobileNavLeft");
   const next = byId("mobileNavRight");
   const exitGlobe = byId("exitGlobe");
@@ -2456,7 +2458,7 @@ export function createDesk({ isMobileQuery, openModal, home, completed }) {
 
   function restingPose() {
     if (globeFocusActive) return getGlobeFocusShot();
-    return isMobileQuery.matches ? mobileShots[selected] : getDeskCameraPose();
+    return isMobileQuery.matches ? mobileShots[targets[selected].shotIndex] : getDeskCameraPose();
   }
 
   function setPose(shot) {
@@ -2497,7 +2499,7 @@ export function createDesk({ isMobileQuery, openModal, home, completed }) {
   function select(step) {
     if (paused || transition || globeFocusActive || !isMobileQuery.matches) return;
     selected = clamp(selected + step, 0, targets.length - 1);
-    travel(mobileShots[selected], 430, () => targets[selected].button.focus({ preventScroll: true }));
+    travel(mobileShots[targets[selected].shotIndex], 430, () => targets[selected].button.focus({ preventScroll: true }));
   }
   previous.onclick = () => select(-1);
   next.onclick = () => select(1);
@@ -2519,7 +2521,7 @@ export function createDesk({ isMobileQuery, openModal, home, completed }) {
       } else if (isMobileQuery.matches) {
         openModal(modal);
       } else {
-        travel(desktopShots[index], 540, () => openModal(modal));
+        travel(desktopShots[targets[index].shotIndex], 540, () => openModal(modal));
       }
     };
   });

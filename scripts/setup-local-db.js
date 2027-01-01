@@ -9,7 +9,9 @@ async function setup() {
     throw new Error("Set DATABASE_URL to the local /portfolio database.");
   }
   const readSql = file => fs.readFile(path.join(__dirname, "..", "docs", file), "utf8");
-  const [schema, seed] = await Promise.all([readSql("mysql.sql"), readSql("mysql-seed.sql")]);
+  const [schema, profile, seed] = await Promise.all([
+    readSql("mysql.sql"), readSql("mysql-profile.sql"), readSql("mysql-seed.sql")
+  ]);
   // Only this setup connection executes the bundled, multi-statement SQL files.
   const db = await mysql.createConnection({ ...options, multipleStatements: true });
   try {
@@ -22,10 +24,12 @@ async function setup() {
       if (!required.every(name => names.has(name))) {
         throw new Error("The portfolio database already contains tables but the schema is incomplete. No changes made.");
       }
-      console.log("Local portfolio tables already exist. Existing data left unchanged.");
+      await db.query(profile);
+      console.log("Local portfolio tables are ready. Existing data left unchanged.");
       return;
     }
     await db.query(schema);
+    await db.query(profile);
     await db.beginTransaction();
     try {
       await db.query(seed);

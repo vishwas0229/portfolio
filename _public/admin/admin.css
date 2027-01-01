@@ -274,3 +274,58 @@ textarea{min-height:130px;resize:vertical;line-height:1.55}
   .dashboard:not(.nav-open) .sidebar{visibility:hidden}
   .sidebar-backdrop{backdrop-filter:none}
 }
+
+/* The signed-in console uses the viewport. The login card stays centered. */
+#appView{position:fixed;inset:0;min-height:0;border:0;border-radius:0;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.sidebar{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sidebar>*{flex-shrink:0}
+.dashboard-main{height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:104px}
+.dashboard-main>*{flex-shrink:0}
+.dashboard-content{flex:1}
+.editing-profile .overview-strip,.editing-profile .content-heading{display:none}
+.preview-link{flex:none;color:#88defc;white-space:nowrap;font-size:14px;padding:10px 0}
+#profileSections,.editor-footer,.editor-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#profileSections{margin:20px 0 16px}
+#profileSections [aria-pressed=true]{background:#a7edff;color:#0c2332;border-color:transparent}
+#profileFields{min-inline-size:0;padding:0;border:0;margin:0}
+#profileFields .form-panel{border:1px solid #9ebedf26;border-radius:17px}
+#profileFields label{font-size:13px;min-width:0;color:#d0deed}
+#profileFields textarea{min-height:96px}
+#profileFields input,#profileFields textarea{font-size:15px;font-weight:400}
+.editor-footer{position:sticky;bottom:0;z-index:1;padding:14px 16px;border:1px solid #b5d2ff24;border-radius:16px;background:#101f32;box-shadow:0 -8px 24px #02091855}
+#profileStatus{margin-right:auto;color:#9ee8d9;font-size:14px;overflow-wrap:anywhere}
+#profileStatus.editor-error{color:#ffb9ae}
+.editor-toggle{display:flex;align-items:center;gap:14px;border:1px solid #9ebedf26;padding:14px;border-radius:12px;cursor:pointer}
+.editor-toggle input{width:20px;height:20px;flex:none;accent-color:#70e8d6}
+.editor-row{background:#091527;border:1px solid #9ebedf25;border-radius:14px;padding:15px;margin-bottom:14px}
+.editor-controls{margin-bottom:14px}
+.editor-controls strong{margin-right:auto;text-transform:capitalize;font-size:14px}
+.editor-controls .ghost{padding:0 12px;min-width:38px}
+.editor-controls .ghost:disabled{opacity:.4;cursor:default}
+.editor-controls .ghost:last-child{color:#ffb9ae}
+.photo-control{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:center}
+.photo-control img{height:78px;width:78px;object-fit:cover;border-radius:50%;border:1px solid #afc2da55}
+.photo-control label:first-of-type{grid-column:2}
+@media(min-width:961px){
+  .form-grid.skills{grid-template-columns:2fr 1fr 1fr}
+}
+@media(max-width:1050px){
+  .photo-control{grid-template-columns:minmax(0,1fr);justify-items:start}
+  .photo-control label:first-of-type{grid-column:auto}
+  .photo-control label{width:100%}
+}
+@media(max-width:960px),(pointer:coarse){
+  #profileFields input,#profileFields textarea{font-size:16px}
+}
+@media(max-width:640px){
+  #profileForm .section-head{flex-direction:column;align-items:start;gap:2px}
+  #profileSections{margin-top:4px}
+  #profileSections button{padding:0 10px}
+  #profileFields .form-panel,.editor-row,.editor-footer{padding:12px}
+  #profileStatus{width:100%;font-size:13px}
+  #profileSave{flex:1}
+  .dashboard-main{scroll-padding-bottom:138px}
+}
+@media(max-height:500px){
+  .topbar,.editor-footer{position:static}
+}

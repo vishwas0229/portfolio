@@ -23,7 +23,8 @@
   background: #06101e;
 }
 * { margin: 0; box-sizing: border-box; min-width: 0; }
-[hidden], .modal, .game-modal, .hud, .click-target, .mobile-nav-arrows, .goodday-trigger, .mobile-page-nav { display: none; }
+[hidden] { display: none !important; }
+.modal, .game-modal, .hud, .click-target, .mobile-nav-arrows, .goodday-trigger, .mobile-page-nav { display: none; }
 html, body, #app { height: 100%; overflow: hidden; }
 #app { position: relative; height: 100dvh; }
 img { max-width: 100%; display: block; }
@@ -77,6 +78,7 @@ button:enabled:active { transform: scale(.975); }
 .hero-role span { width: 8px; height: 8px; border-radius: 50%; background: #62efce; box-shadow: 0 0 15px #66efdbad; }
 .hero-role b { font-size: .62rem; }
 h1 { font-size: clamp(3.2rem, 6.35vw, 6.5rem); font-weight: 760; letter-spacing: -.062em; word-spacing: .04em; line-height: 1.09; margin: 19px 0; }
+h1.long-name { font-size: clamp(2.4rem,4.2vw,4.5rem); max-width: 13em; }
 h1 em { font-style: normal; color: #78e6fc; }
 @supports (background-clip: text) {
   h1 em { background: linear-gradient(105deg,#83f1dd,#75d9ff 72%,#93baff); background-clip: text; color: transparent; }
@@ -262,7 +264,39 @@ textarea { display: block; width: 100%; resize: vertical; padding-right: 62px; m
   background: #112944; border: 1px solid var(--cyan); border-radius: 16px; padding: 20px; font-weight: 700; }
 
 /* Resume, projects and print */
-.portfolio-panel, #simpleViewModal .simple-panel { height: min(100%,960px); }
+#simpleViewModal .simple-panel { height: min(100%,960px); }
+.modal .portfolio-panel { width: min(1420px,100%); height: min(100%,1100px); overflow: hidden; }
+.book-shell, .book-spread, .page { min-width: 0; }
+.page { flex: 1 1 0; scrollbar-gutter: stable; }
+.page-label { margin-block: 2px 18px; }
+.resume-hero { display: flow-root; }
+.profile-text { white-space: pre-line; }
+.social-qr-grid {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start;
+  border-top: var(--line); margin-top: 15px; padding-top: 16px; gap: 12px; break-inside: avoid;
+}
+.social-qr {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none;
+  color: #daf3ff; font-size: .88rem; font-weight: 600; border-radius: 12px;
+}
+.social-qr img {
+  width: min(100%,124px); height: auto; aspect-ratio: 1; background: white; border-radius: 10px;
+  image-rendering: pixelated; color-scheme: light;
+}
+.social-qr img:not([src]) { display: none; }
+.social-qr:hover span, .social-qr:focus-visible span { text-decoration: underline; }
+.timeline-item h4 { line-height: 1.9; }
+.hero-copy, .wordmark, .brand-chip { overflow-wrap: anywhere; }
+.hero-role { flex-wrap: wrap; }
+@media screen and (max-width: 545px), screen and (min-width: 881px) and (max-width: 1130px) {
+  .page .social-qr-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width: 545px) {
+  .simple-paper .social-qr-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page { scrollbar-gutter: auto; }
+  .info-tile { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+}
+
 .book-area, .book-shell, .book-spread, .page { flex: 1; min-height: 0; }
 .book-shell, .book-spread { display: flex; }
 .page, .simple-paper { overflow-y: auto; overscroll-behavior: contain; padding: var(--gap); }
@@ -286,6 +320,9 @@ summary { cursor: pointer; padding-block: 9px; }
 .resume-hero p, .page p, .simple-paper p, li, .info-tile span, .cert-desc, .showcase-project-card p { color: var(--secondary); font-size: .93rem; line-height: 1.7; }
 .info-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(160px,100%),1fr)); gap: 10px; }
 .info-tile span, .cert-desc { display: block; }
+@media (min-width: 1220px), (min-width: 640px) and (max-width: 880px), print {
+  .info-grid { grid-template-columns: 1fr 1.55fr 1fr; }
+}
 .skill-bar-head { display: flex; justify-content: space-between; gap: 12px; font-size: .92rem; }
 .skill-bar, .gh-bar-track, .lc-progress-track { border-radius: 8px; height: 7px; background: #405573; margin: 7px 0 12px; }
 .skill-bar span, .gh-bar-track i, .lc-progress-track i { display: block; width: var(--level,0); height: 100%; border-radius: inherit; background: linear-gradient(90deg,#6eb7ff,#75ebdb); }
@@ -414,6 +451,7 @@ ul, ol { padding-left: 1.22rem; }
   h1 em { color: CanvasText; }
   .ui-labels-hidden .click-target { opacity: 1; }
 }
+@page { size: A4; margin: 10mm; }
 @media print {
   :root { color-scheme: light; font-size: 10pt; }
   html, body, #app, #simpleViewModal, #simpleViewModal .simple-panel, #simplePaper {
@@ -422,7 +460,27 @@ ul, ol { padding-left: 1.22rem; }
   #app > :not(#simpleViewModal), #simpleViewModal .modal-top, .resume-toolbar { display: none; }
   #app *, body, html { background: white !important; box-shadow: none !important; color: #101820 !important; border: none; backdrop-filter: none; }
   summary { display: block; border-bottom: 1px solid #657185 !important; break-after: avoid; }
-  details { padding: 0; }
-  .skill-bar, .resume-hero, li, .project-card, .timeline-item { break-inside: avoid; }
-  .simple-paper .skill-bar span { background: #617991 !important; print-color-adjust: exact; }
+  #simplePaper details, #simplePaper details[open] { padding: 0; margin-top: 7px; }
+  #simplePaper summary { padding: 1px 0 3px; margin: 0 0 5px; }
+  #simplePaper p, #simplePaper li, #simplePaper .cert-desc, #simplePaper .info-tile span {
+    line-height: 1.34; font-size: 9.7pt; orphans: 2; widows: 2;
+  }
+  #simplePaper .resume-hero { margin: 0 0 8px; }
+  #simplePaper .resume-profile-photo img { width: 20mm; height: 20mm; }
+  #simplePaper .resume-pills, #simplePaper .project-meta, #simplePaper .project-links { margin-top: 4px; }
+  #simplePaper .project-links a, #simplePaper .cert-list a { min-height: 0; }
+  #simplePaper .resume-pill, #simplePaper .project-meta span, #simplePaper .mini-tag { padding: 0 6px 0 0; font-size: 9pt; }
+  #simplePaper .social-qr-grid { margin-top: 7px; padding-top: 0; grid-template-columns: repeat(4,1fr); }
+  #simplePaper .social-qr { gap: 1px; font-size: 9pt; }
+  #simplePaper .social-qr img { width: 24mm; }
+  #simplePaper .book-skills, #simplePaper .interest-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; }
+  #simplePaper .skill-bar { display: none; }
+  #simplePaper .skill-bar-row { margin-bottom: 3px; }
+  #simplePaper .signature { break-inside: avoid; }
+  #simplePaper .timeline-item h4 { line-height: 1.45; }
+  #simplePaper .timeline-item + .timeline-item, #simplePaper .cert-list li + li, #simplePaper .project-card + .project-card {
+    margin-top: 6px; padding-top: 0;
+  }
+  .skill-bar-row, .resume-hero, li, .project-card, .timeline-item { break-inside: avoid; }
+  #simplePaper details:not(.resume-work) + .resume-work { break-before: page; }
 }
