@@ -21,7 +21,7 @@ function renderPublicProfile(p) {
   find('meta[name="author"]').content = p.name;
   const brand = find(".wordmark");
   brand.lastChild.textContent = " " + p.name;
-  brand.setAttribute("aria-label", p.name + ", open admin console");
+  brand.setAttribute("aria-label", p.name + (brand.pathname === "/admin/" ? ", open admin console" : ", portfolio home"));
   find(".brand-chip").textContent = p.name;
   find(".hero-role").replaceChildren(el("span"), " " + p.role);
   if (p.location) find(".hero-role").append(" ", el("b", "", "•"), " " + p.location);

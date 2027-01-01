@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 
 for (const file of [
   "_public/index.html", "_public/admin/index.html", "_public/assets/js/app.js",
-  "_public/assets/profile.json", "_public/assets/js/profile.js", "server/handlers/profile.js", "docs/mysql-profile.sql",
-  "_public/assets/images/profile.jpg", "_public/robots.txt", "server/local-server.js",
+  "_public/assets/profile.json", "_public/assets/js/profile.js", "server/handlers/profile.js", "docs/mysql.sql",
+  "docs/mysql-seed.sql", "scripts/setup-local-db.js", "scripts/portfolio-preview.cjs", ".env.example",
+  "_public/assets/images/desk.webp", "_public/assets/images/globe.png", "_public/assets/images/profile.jpg",
+  "_public/assets/css/main.css", "_public/admin/admin.css", "_public/og-image.jpg", "_public/favicon.ico", "_public/robots.txt", "server/local-server.js",
   "server/handlers/health.js", "server/handlers/github.js", "server/handlers/leetcode.js"
 ]) await access(file);
 

@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS admins (
   CONSTRAINT admins_role_chk CHECK (role = 'admin')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 CREATE TABLE IF NOT EXISTS projects (
   id CHAR(36) NOT NULL DEFAULT (UUID()),
   title VARCHAR(120) NOT NULL,
@@ -89,4 +88,12 @@ CREATE TABLE IF NOT EXISTS analytics_events (
       'contact_start','contact_submit','game_start','game_complete'
     )
   )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS portfolio_profile (
+  id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  content JSON NOT NULL,
+  revision INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT single_profile CHECK (id = 1)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
