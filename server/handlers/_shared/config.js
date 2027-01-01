@@ -9,10 +9,8 @@ const trimEnv = (name, fallback) => {
 };
 
 const port = intEnv("PORT", 8888, 1, 65535);
-const compose = process.argv.includes("--local-compose") && require("node:fs").existsSync("/.dockerenv");
 const config = Object.freeze({
   port,
-  compose,
   githubUsername: trimEnv("GITHUB_USERNAME", "vishwas0229"),
   leetcodeUsername: trimEnv("LEETCODE_USERNAME", "vishwas0229"),
   githubCacheTtlMs: intEnv("GITHUB_CACHE_TTL_SECONDS", 300, 15, 86400) * 1000,

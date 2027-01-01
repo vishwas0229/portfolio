@@ -1,7 +1,7 @@
 USE portfolio;
 
 -- Local bootstrap admin. Authentication reads this record from MySQL.
--- Password: Admin@12345678 (change it before exposing the stack beyond localhost).
+-- Password: Admin@12345678 (change it after your first sign-in).
 INSERT INTO admins
   (email, password_hash, role, active, session_version)
 VALUES

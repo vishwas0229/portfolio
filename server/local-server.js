@@ -7,9 +7,7 @@ const ROOT = path.resolve(__dirname, "../_public");
 const HANDLERS = path.resolve(__dirname, "./handlers");
 const { config } = require("./handlers/_shared/config");
 const PORT = config.port;
-// Only the local Compose service needs a container network interface.
-// Its host port is explicitly bound to 127.0.0.1.
-const HOST = config.compose ? "0.0.0.0" : "127.0.0.1";
+const HOST = "127.0.0.1";
 const MAX_BODY = 64 * 1024;
 
 const ROUTES = {

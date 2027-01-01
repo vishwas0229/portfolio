@@ -95,36 +95,51 @@ If you like this project, consider giving it a ⭐ on GitHub!
 - [e-Karamchari](https://github.com/vishwas0229/e-Karamchari) — [Live Demo](https://ekaramchari.netlify.app/)
 - [Portfolio](https://github.com/vishwas0229/portfolio)
 
-## Run locally
+## Run locally with Node.js and MySQL
 
-The Node server serves only `_public/` and handles `/api/*` on the same origin. Both startup options use MySQL. The database is local to this setup. Existing cloud records are not copied or deleted. Fonts, script CDNs and live profile statistics still use the internet.
+Install Node.js 22.9 or newer and MySQL 8 or newer. Start your local MySQL service. The portfolio and API run together on `127.0.0.1`. Fonts, client libraries and live profile statistics still use the internet.
 
-### Docker Compose (recommended)
+### First run on Windows
 
-From the repository root with Docker running, start the app and MySQL together.
+In Command Prompt, open the project folder and run these commands.
 
-```sh
-docker compose up -d --wait
+```cmd
+npm ci
+if not exist .env copy .env.example .env
+notepad .env
 ```
+
+Set `DATABASE_URL` to your local MySQL connection. Replace the username and password with your own values and URL-encode special characters in the password.
+
+```dotenv
+DATABASE_URL=mysql://portfolio:your_password@127.0.0.1:3306/portfolio
+```
+
+The MySQL account needs access to the `portfolio` database. If you need a new account, run these statements once in a local MySQL administrator session after choosing a private password.
+
+```sql
+CREATE USER 'portfolio'@'localhost' IDENTIFIED BY 'your_password';
+GRANT CREATE, SELECT, INSERT, UPDATE, DELETE ON portfolio.* TO 'portfolio'@'localhost';
+```
+
+Save `.env` and run the following from the project folder.
+
+```cmd
+npm run db:setup
+npm start
+```
+
+The setup command creates the schema and initial records in a new or empty database. It skips an existing installation and stops if the schema is incomplete. Data stored in a separate MySQL instance stays there until you transfer it.
 
 - [Portfolio](http://localhost:8888/)
 - [Admin panel](http://localhost:8888/admin/)
 - [Database health](http://localhost:8888/api/health?deep=1)
 
-The app port is published only on 127.0.0.1. MySQL stays on the Compose network. On first startup the database loads `docs/mysql.sql` and `docs/mysql-seed.sql`. The initial admin is `admin@localhost` with password `Admin@12345678`. Change it under Account. Existing volumes retain their credentials and data.
+On a fresh installation, sign in with `admin@localhost` and `Admin@12345678`. Change the password under Account. Leave `ADMIN_SESSION_SECRET` empty for fresh sessions on restart or set a private random value of at least 32 characters. Keep `.env` private.
 
-Use `docker compose logs -f app` to view logs and `docker compose down` to stop the stack while keeping the database. To customize credentials before first startup, copy `.env.docker.example` to `.env` and replace the placeholders. The Node container mounts local source files read-only and installs locked dependencies in memory at startup. No application image is built.
+### Later runs
 
-### Node.js with an existing local MySQL server
-
-Use Node.js 22.9 or newer and MySQL 8. Start only one copy of the app on port 8888. In a MySQL client, run `SOURCE docs/mysql.sql;` and `SOURCE docs/mysql-seed.sql;` from the repository root for a fresh database. Give a local MySQL user access to the portfolio database.
-
-Copy `.env.example` to `.env`. Set `DATABASE_URL` to a loopback MySQL URL. Leave `ADMIN_SESSION_SECRET` empty for a fresh session key on every restart or use a private random string of at least 32 characters. Keep this file private.
-
-```sh
-npm ci
-npm start
-```
+Start MySQL, then run `npm start`. Stop the Node server with Ctrl+C.
 
 ### Checks
 
@@ -133,4 +148,4 @@ npm run check
 npm audit --omit=dev
 ```
 
-The CI workflow runs the local tests and exercises sign-in, contact messages, projects, certificates and analytics on a disposable MySQL volume. It has read-only access to repository contents.
+CI tests the app against the runner's own MySQL service, including login, projects, certificates, contact messages and analytics.

@@ -14,12 +14,6 @@ const JSON_COLUMNS = new Set(["tech_stack","metadata"]);
 let pool;
 
 function getDatabaseUrl() {
-  if (config.compose) {
-    const url = new URL("mysql://db:3306/portfolio");
-    url.username = encodeURIComponent(process.env.MYSQL_USER);
-    url.password = encodeURIComponent(process.env.MYSQL_PASSWORD);
-    return url;
-  }
   const raw = String(process.env.DATABASE_URL || "").trim();
   if (!raw) {
     const error = new Error("DATABASE_URL is not configured");
@@ -35,20 +29,26 @@ function getDatabaseUrl() {
   return url;
 }
 
-function getPool() {
-  if (pool) return pool;
+function connectionOptions() {
   const url = getDatabaseUrl();
-  pool = mysql.createPool({
+  return {
     host: url.hostname === "[::1]" ? "::1" : url.hostname,
     dateStrings: ["DATE"],
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.replace(/^\//, "")),
+    connectTimeout: 10000
+  };
+}
+
+function getPool() {
+  if (pool) return pool;
+  pool = mysql.createPool({
+    ...connectionOptions(),
     waitForConnections: true,
     connectionLimit: Math.min(Math.max(Number(process.env.DB_POOL_MAX || 10), 1), 20),
     queueLimit: 0,
-    connectTimeout: 10000,
     enableKeepAlive: true
   });
   return pool;
@@ -220,4 +220,4 @@ async function remove(table, query) {
   return [{ affectedRows: result.affectedRows }];
 }
 
-module.exports = { config, ping, list, insert, update, remove, getDatabaseUrl, parseQuery };
+module.exports = { config, ping, list, insert, update, remove, getDatabaseUrl, connectionOptions, parseQuery };
