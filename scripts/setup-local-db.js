@@ -45,6 +45,7 @@ setup().catch(error => {
     DB_NOT_CONFIGURED: "Add DATABASE_URL to .env using .env.example.",
     DB_CONFIG_INVALID: "Use a loopback MySQL address in DATABASE_URL.",
     ERR_INVALID_URL: "Check the format of DATABASE_URL in .env.",
+    PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED: "Set DB_SERVER_PUBLIC_KEY_PATH in .env to your local MySQL public_key.pem file, then retry.",
     ER_ACCESS_DENIED_ERROR: "Check the local MySQL username and password in .env.",
     ER_DBACCESS_DENIED_ERROR: "Grant the local MySQL user access to the portfolio database.",
     ECONNREFUSED: "Start the local MySQL service and check the port in .env."

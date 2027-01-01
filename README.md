@@ -113,7 +113,10 @@ Set `DATABASE_URL` to your local MySQL connection. Replace the username and pass
 
 ```dotenv
 DATABASE_URL=mysql://portfolio:your_password@127.0.0.1:3306/portfolio
+DB_SERVER_PUBLIC_KEY_PATH="C:/ProgramData/MySQL/MySQL Server 8.4/Data/public_key.pem"
 ```
+
+Use the actual path of your local MySQL server's `public_key.pem`. To locate the data directory, run `SELECT @@datadir;` in MySQL. The example shows one Windows installation. If your account does not require a server key, you can leave the path blank.
 
 The MySQL account needs access to the `portfolio` database. If you need a new account, run these statements once in a local MySQL administrator session after choosing a private password.
 

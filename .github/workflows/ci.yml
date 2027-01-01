@@ -31,6 +31,7 @@ jobs:
       - name: Start MySQL on the runner
         run: |
           sudo systemctl start mysql
+          sudo cat /var/lib/mysql/public_key.pem > "$RUNNER_TEMP/mysql-public.pem"
           MYSQL_PWD=root mysql -u root <<'SQL'
           CREATE USER 'portfolio'@'localhost' IDENTIFIED BY 'ci_local_only';
           GRANT CREATE, SELECT, INSERT, UPDATE, DELETE ON portfolio.* TO 'portfolio'@'localhost';
@@ -38,6 +39,7 @@ jobs:
       - name: Test the native Node and MySQL setup
         env:
           DATABASE_URL: mysql://portfolio:ci_local_only@127.0.0.1:3306/portfolio
+          DB_SERVER_PUBLIC_KEY_PATH: ${{ runner.temp }}/mysql-public.pem
         run: |
           npm run db:setup
           npm run db:setup

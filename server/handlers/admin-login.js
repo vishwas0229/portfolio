@@ -65,6 +65,8 @@ exports.handler = async (event) => {
     const dbErrorCodes = new Set([
       "DB_NOT_CONFIGURED",
       "DB_CONFIG_INVALID",
+      "DB_KEY_INVALID",
+      "PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED",
       "ECONNREFUSED",
       "ETIMEDOUT",
       "ENOTFOUND",
@@ -74,7 +76,7 @@ exports.handler = async (event) => {
     ]);
     const status = error?.statusCode || (dbErrorCodes.has(error?.code) ? 503 : 500);
     const errorMessage = dbErrorCodes.has(error?.code)
-      ? "Admin database connection failed. Please check the DATABASE_URL and MySQL server."
+      ? "Admin database connection failed. Check DATABASE_URL, the server key path and your local MySQL service."
       : status === 403
         ? "Request is not authorized."
         : status === 503

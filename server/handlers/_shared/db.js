@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const mysql = require("mysql2/promise");
+const { readFileSync } = require("node:fs");
 const { config } = require("./config");
 
 const TABLE_COLUMNS = Object.freeze({
@@ -31,7 +32,20 @@ function getDatabaseUrl() {
 
 function connectionOptions() {
   const url = getDatabaseUrl();
+  const keyPath = process.env.DB_SERVER_PUBLIC_KEY_PATH?.trim();
+  let serverPublicKey;
+  if (keyPath) {
+    try {
+      serverPublicKey = readFileSync(keyPath, "utf8");
+      if (!serverPublicKey.includes("-----BEGIN PUBLIC KEY-----")) throw new Error("Invalid PEM");
+    } catch {
+      const error = new Error("Check DB_SERVER_PUBLIC_KEY_PATH. It must point to your MySQL public_key.pem file.");
+      error.code = "DB_KEY_INVALID";
+      throw error;
+    }
+  }
   return {
+    serverPublicKey,
     host: url.hostname === "[::1]" ? "::1" : url.hostname,
     dateStrings: ["DATE"],
     port: Number(url.port || 3306),
