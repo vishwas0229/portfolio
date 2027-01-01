@@ -78,4 +78,14 @@ test("local MySQL round trips", async t => {
     assert.equal((await request("admin/session")).authenticated, false);
     assert.equal((await request("admin/login", "POST", login)).authenticated, true);
   });
+
+  await t.test("admin passwords require at least eight characters", async () => {
+    const currentPassword = login.password;
+    const newPassword = tag.slice(0, 8);
+    await request("admin/account", "PATCH", { currentPassword, newPassword: newPassword.slice(1) }, 422);
+    await request("admin/account", "PATCH", { currentPassword, newPassword });
+    await request("admin/logout", "POST");
+    const result = await request("admin/login", "POST", { email: login.email, password: newPassword });
+    assert.equal(result.authenticated, true);
+  });
 });

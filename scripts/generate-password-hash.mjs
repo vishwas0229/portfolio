@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
+import { MIN_ADMIN_PASSWORD_LENGTH } from "../server/handlers/_shared/validation.js";
 
 const password = process.argv[2];
-if (!password || password.length < 12) {
+if (!password || password.trim().length < MIN_ADMIN_PASSWORD_LENGTH) {
   console.error("Usage: node scripts/generate-password-hash.mjs '<password>'");
-  console.error("Password must be at least 12 characters.");
+  console.error(`Password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters.`);
   process.exit(1);
 }
 

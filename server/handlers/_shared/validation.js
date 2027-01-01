@@ -1,5 +1,7 @@
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
 
+const MIN_ADMIN_PASSWORD_LENGTH = 8;
+
 function trimString(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -94,4 +96,4 @@ function readJsonBody(event, maxBytes = 16384) {
   }
 }
 
-module.exports = { trimString, validateString, validateEmail, validateAdminEmail, validateUrl, validateStringArray, isHoneypotFilled, readJsonBody };
+module.exports = { MIN_ADMIN_PASSWORD_LENGTH, trimString, validateString, validateEmail, validateAdminEmail, validateUrl, validateStringArray, isHoneypotFilled, readJsonBody };

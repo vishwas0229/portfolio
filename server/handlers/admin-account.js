@@ -1,5 +1,5 @@
 const { json, options } = require("./_shared/http");
-const { readJsonBody, validateAdminEmail, validateString } = require("./_shared/validation");
+const { readJsonBody, validateAdminEmail, validateString, MIN_ADMIN_PASSWORD_LENGTH } = require("./_shared/validation");
 const {
   hashPassword,
   verifyPassword,
@@ -80,7 +80,7 @@ exports.handler = async (event) => {
     if (passwordRequested) {
       const password = validateString(newPassword, {
         field: "newPassword",
-        min: 12,
+        min: MIN_ADMIN_PASSWORD_LENGTH,
         max: 200
       });
       if (!password.ok) return json(422, { ok: false, error: password.error }, event);

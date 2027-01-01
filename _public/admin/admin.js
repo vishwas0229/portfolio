@@ -207,9 +207,9 @@ $("accountSaveBtn").addEventListener("click",async()=>{
   const button=$("accountSaveBtn");
   const status=$("accountStatus");
   const currentPassword=$("currentPassword").value;
-  const newPassword=$("newPassword").value;
-  if(!currentPassword || newPassword.length<12){
-    status.textContent="Enter your current password and a new password of at least 12 characters.";
+  const {value:newPassword,minLength}=$("newPassword");
+  if(!currentPassword || newPassword.trim().length<minLength){
+    status.textContent=`Enter your current password and a new password of at least ${minLength} characters.`;
     return;
   }
   button.disabled=true;
